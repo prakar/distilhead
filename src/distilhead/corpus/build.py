@@ -12,6 +12,7 @@ import json
 import random
 import re
 import time
+import urllib.error
 import urllib.request
 from collections import Counter
 from collections.abc import Callable
@@ -28,7 +29,8 @@ MIN_WORDS, MAX_WORDS = 80, 200
 SHINGLE = 5
 NEAR_DUP_CONTAINMENT = 0.2
 PER_SOURCE_CAP = 40
-UA = "distilhead-corpus/0.1 (open-source research tool)"
+# Some public servers answer 503 to unfamiliar bare agents; MC's own fetcher uses the same Mozilla-style prefix.
+UA = "Mozilla/5.0 (distilhead-corpus; open-source research tool)"
 Fetch = Callable[[str], bytes]
 
 
@@ -37,10 +39,18 @@ class CorpusError(Exception):
 
 
 def http_fetch(url: str) -> bytes:
-    time.sleep(2)  # be polite to public servers
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        return r.read()
+    last: Exception | None = None
+    for wait in (2, 8, 30):  # polite pause before each try, longer after each failure
+        time.sleep(wait)
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            last = e
+            if e.code not in (429, 500, 502, 503, 504):
+                raise
+    raise last  # type: ignore[misc]
 
 
 def load_sources(path: Path) -> dict:
