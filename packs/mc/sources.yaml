@@ -1,0 +1,295 @@
+# Ebook ids and titles are from memory and UNVERIFIED: each fetched file must pass expect_title/expect_author or that source is skipped and reported.
+# Licence = public-domain-us by publication date of the translation/edition; check each at fetch time. Not legal advice.
+strata:
+  classical: 0.25
+  eastern: 0.1
+  reductive: 0.2
+  modern: 0.1
+  narrow: 0.2
+  mixed: 0.15
+sources:
+- id: plato_republic
+  title: The Republic
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/1497/pg1497.txt
+  stratum: classical
+  expect_title: The Republic
+  expect_author: Plato
+- id: plato_phaedo
+  title: Phaedo
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/1658/pg1658.txt
+  stratum: classical
+  expect_title: Phaedo
+  expect_author: Plato
+- id: plato_timaeus
+  title: Timaeus
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/1572/pg1572.txt
+  stratum: classical
+  expect_title: Timaeus
+  expect_author: Plato
+- id: aristotle_ethics
+  title: Ethics
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/8438/pg8438.txt
+  stratum: classical
+  expect_title: Ethics
+  expect_author: Aristotle
+- id: aristotle_politics
+  title: Politics
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/6762/pg6762.txt
+  stratum: classical
+  expect_title: Politics
+  expect_author: Aristotle
+- id: augustine_confessions
+  title: Confessions
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/3296/pg3296.txt
+  stratum: classical
+  expect_title: Confessions
+  expect_author: Augustine
+- id: cicero_offices
+  title: Offices
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/47001/pg47001.txt
+  stratum: classical
+  expect_title: Offices
+  expect_author: Cicero
+- id: epictetus_discourses
+  title: Discourses
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/10661/pg10661.txt
+  stratum: classical
+  expect_title: Discourses
+  expect_author: Epictetus
+- id: marcus_meditations
+  title: Meditations
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/2680/pg2680.txt
+  stratum: classical
+  expect_title: Meditations
+  expect_author: Marcus Aurelius
+- id: boethius_consolation
+  title: Consolation
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/14328/pg14328.txt
+  stratum: classical
+  expect_title: Consolation
+  expect_author: Boethius
+- id: kjv_bible
+  title: Bible
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/10/pg10.txt
+  stratum: classical
+  expect_title: Bible
+- id: gita_arnold
+  title: Song Celestial
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/2388/pg2388.txt
+  stratum: eastern
+  expect_title: Song Celestial
+  expect_author: Edwin Arnold
+- id: tao_te_ching
+  title: Tao
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/216/pg216.txt
+  stratum: eastern
+  expect_title: Tao
+  expect_author: Lao
+- id: dhammapada_muller
+  title: Dhammapada
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/2017/pg2017.txt
+  stratum: eastern
+  expect_title: Dhammapada
+- id: zhuangzi_giles
+  title: Chuang
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/59709/pg59709.txt
+  stratum: eastern
+  expect_title: Chuang
+  expect_author: Giles
+- id: gospel_of_buddha
+  title: Gospel of Buddha
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/35895/pg35895.txt
+  stratum: eastern
+  expect_title: Gospel of Buddha
+  expect_author: Carus
+- id: hobbes_leviathan
+  title: Leviathan
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/3207/pg3207.txt
+  stratum: reductive
+  expect_title: Leviathan
+  expect_author: Hobbes
+- id: lamettrie_man_machine
+  title: Man a Machine
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/52090/pg52090.txt
+  stratum: reductive
+  expect_title: Man a Machine
+  expect_author: La Mettrie
+- id: mandeville_bees
+  title: Fable of the Bees
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/14046/pg14046.txt
+  stratum: reductive
+  expect_title: Fable of the Bees
+  expect_author: Mandeville
+- id: nietzsche_bge
+  title: Beyond Good and Evil
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/4363/pg4363.txt
+  stratum: reductive
+  expect_title: Beyond Good and Evil
+  expect_author: Nietzsche
+- id: malthus_population
+  title: Population
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/4239/pg4239.txt
+  stratum: reductive
+  expect_title: Population
+  expect_author: Malthus
+- id: darwin_descent
+  title: Descent of Man
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/2300/pg2300.txt
+  stratum: reductive
+  expect_title: Descent of Man
+  expect_author: Darwin
+- id: twain_what_is_man
+  title: What Is Man
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/70/pg70.txt
+  stratum: reductive
+  expect_title: What Is Man
+  expect_author: Twain
+- id: bentham_ipml
+  title: Principles of Morals and Legislation
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/5684/pg5684.txt
+  stratum: reductive
+  expect_title: Principles of Morals and Legislation
+  expect_author: Bentham
+- id: james_pragmatism
+  title: Pragmatism
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/5116/pg5116.txt
+  stratum: modern
+  expect_title: Pragmatism
+  expect_author: James
+- id: dewey_democracy_education
+  title: Democracy and Education
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/852/pg852.txt
+  stratum: modern
+  expect_title: Democracy and Education
+  expect_author: Dewey
+- id: veblen_leisure_class
+  title: Leisure Class
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/833/pg833.txt
+  stratum: modern
+  expect_title: Leisure Class
+  expect_author: Veblen
+- id: russell_mysticism_logic
+  title: Mysticism and Logic
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/25447/pg25447.txt
+  stratum: modern
+  expect_title: Mysticism and Logic
+  expect_author: Russell
+- id: ford_my_life_and_work
+  title: My Life and Work
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/7213/pg7213.txt
+  stratum: modern
+  expect_title: My Life and Work
+  expect_author: Ford
+- id: holmes_common_law
+  title: Common Law
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/2449/pg2449.txt
+  stratum: modern
+  expect_title: Common Law
+  expect_author: Holmes
+- id: beeton_household
+  title: Household Management
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/10136/pg10136.txt
+  stratum: narrow
+  expect_title: Household Management
+  expect_author: Beeton
+- id: strunk_elements_style
+  title: Elements of Style
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/37134/pg37134.txt
+  stratum: narrow
+  expect_title: Elements of Style
+  expect_author: Strunk
+- id: aesop_fables
+  title: Aesop
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/21/pg21.txt
+  stratum: narrow
+  expect_title: Aesop
+  expect_author: Aesop
+- id: federalist_papers
+  title: Federalist
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/1404/pg1404.txt
+  stratum: mixed
+  expect_title: Federalist
+  expect_author: Hamilton
+- id: paine_rights_of_man
+  title: Rights of Man
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/3742/pg3742.txt
+  stratum: mixed
+  expect_title: Rights of Man
+  expect_author: Paine
+- id: burke_reflections
+  title: Reflections
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/15679/pg15679.txt
+  stratum: mixed
+  expect_title: Reflections
+  expect_author: Burke
+- id: tocqueville_democracy
+  title: Democracy in America
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/815/pg815.txt
+  stratum: mixed
+  expect_title: Democracy in America
+  expect_author: Tocqueville
+- id: wollstonecraft_vindication
+  title: Vindication
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/3420/pg3420.txt
+  stratum: mixed
+  expect_title: Vindication
+  expect_author: Wollstonecraft
+- id: franklin_autobiography
+  title: Autobiography
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/148/pg148.txt
+  stratum: mixed
+  expect_title: Autobiography
+  expect_author: Franklin
+- id: emerson_essays
+  title: Essays
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/16643/pg16643.txt
+  stratum: mixed
+  expect_title: Essays
+  expect_author: Emerson
+- id: mill_liberty
+  title: On Liberty
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/34901/pg34901.txt
+  stratum: mixed
+  expect_title: On Liberty
+  expect_author: Mill

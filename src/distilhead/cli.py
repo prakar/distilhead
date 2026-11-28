@@ -64,6 +64,37 @@ def _label(a) -> int:
     return 1 if s["stopped_by_cap"] else 0
 
 
+def _corpus(a) -> int:
+    import shutil
+
+    from .corpus import build
+
+    s = build.build(
+        a.pack,
+        a.sources or a.pack / "sources.yaml",
+        a.out,
+        a.target,
+        a.seed,
+        per_source_cap=a.per_source_cap,
+    )
+    for r in s["sources"]:
+        print(
+            f"{r['source']:34} {r['stratum']:10} usable {r['usable']:4} excluded {r['excluded_near_heldout']:3}"
+        )
+    for sid, why in s["failed_sources"]:
+        print(f"FAILED {sid}: {why}")
+    print(
+        json.dumps(
+            {k: s[k] for k in ("items", "target", "per_stratum", "short_strata", "words_mean")},
+            indent=2,
+        )
+    )
+    if a.to_pack and not s["short_strata"]:
+        shutil.copy(a.out / "corpus" / "corpus.yaml", a.pack / "corpus.yaml")
+        print("copied to", a.pack / "corpus.yaml")
+    return 1 if s["short_strata"] else 0
+
+
 def _gate(a) -> int:
     from .eval import harness
     from .label import run as lrun
@@ -150,6 +181,8 @@ def main(argv: list[str] | None = None) -> int:
             return _label(a)
         if a.cmd == "gate":
             return _gate(a)
+        if a.cmd == "corpus":
+            return _corpus(a)
         if a.cmd == "run":
             if _validate(a.pack):
                 return 1
