@@ -18,7 +18,7 @@ from ..guard import cost
 from ..guard.cost import PILOT_ITEMS, CapExceeded, Ledger
 from ..manifest import build_manifest, sha256_file, write_manifest
 from ..pack.schema import Pack
-from ..pack.validate import load_pack
+from ..pack.validate import load_pack, load_yaml
 
 USER_MARK = "=====USER====="
 PASSAGE = "<<PASSAGE>>"
@@ -134,6 +134,7 @@ def run_label(
     env,
     continue_full: bool = False,
     progress: Callable[[str], None] = print,
+    target: str = "heldout",
 ) -> dict:
     barlock.verify(root)  # the bar is frozen before the teacher touches held-out
     pack = load_pack(root)
@@ -142,9 +143,14 @@ def run_label(
     price = cost.price_for(model, env)
     system, user_t = split_prompt((root / pack.teacher.prompt_file).read_text())
     psha = prompt_sha(root, pack)
-    path = out / "label" / "labels.jsonl"
+    if target not in ("heldout", "corpus"):
+        raise ValueError(f"unknown label target {target!r}")
+    path = out / "label" / ("labels.jsonl" if target == "heldout" else "corpus_labels.jsonl")
     path.parent.mkdir(parents=True, exist_ok=True)
-    items = load_items(root, pack, out, "label")
+    if target == "heldout":
+        items = load_items(root, pack, out, "label")
+    else:  # corpus: never a held-out read; the pack's corpus file is the only input
+        items = (load_yaml(root / pack.files.corpus) or {}).get("items", [])
     done = _done(path, (psha, model))
     todo = [i for i in items if i["id"] not in done]
     if continue_full:
@@ -217,7 +223,7 @@ def run_label(
     write_manifest(
         out,
         build_manifest(
-            "label",
+            "label" if target == "heldout" else "label_corpus",
             "complete" if len(done) == len(items) else "partial",
             {"id": pack.pack.id, "version": pack.pack.version, "hash": ""},
             outputs=[{"path": str(path), "sha256": sha256_file(path), "rows": len(done)}],

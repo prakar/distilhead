@@ -55,7 +55,9 @@ def _label(a) -> int:
     if a.raise_cap is not None:
         cleared.ledger.raise_cap(a.raise_cap, env.get("USER", "owner"), a.reason)
     client = teacher.create_client(cleared, key)
-    s = lrun.run_label(a.pack, a.out, cleared, client.generate, env, continue_full=a.cont)
+    s = lrun.run_label(
+        a.pack, a.out, cleared, client.generate, env, continue_full=a.cont, target=a.target
+    )
     print(json.dumps(s, indent=2))
     if not a.cont:
         print(
@@ -150,9 +152,23 @@ def main(argv: list[str] | None = None) -> int:
     lb.add_argument(
         "--continue", dest="cont", action="store_true", help="after the pilot: label the rest"
     )
+    lb.add_argument("--target", choices=["heldout", "corpus"], default="heldout")
     lb.add_argument("--cap-usd", type=float, default=None, help="can only lower the cap")
     lb.add_argument("--raise-cap", type=float, default=None)
     lb.add_argument("--reason", default="", help="required with --raise-cap")
+
+    cp = sub.add_parser(
+        "corpus", help="fetch licensed sources, cut a stratified training corpus (no LLM, $0)"
+    )
+    cp.add_argument("pack", type=Path)
+    cp.add_argument("--sources", type=Path, default=None, help="default: <pack>/sources.yaml")
+    cp.add_argument("--out", type=Path, default=Path("out"))
+    cp.add_argument("--target", type=int, default=350)
+    cp.add_argument("--seed", type=int, default=0)
+    cp.add_argument("--per-source-cap", type=int, default=40)
+    cp.add_argument(
+        "--to-pack", action="store_true", help="copy the result over <pack>/corpus.yaml"
+    )
 
     gt = sub.add_parser(
         "gate", help="teacher-ceiling: score the teacher's labels under the frozen bar"

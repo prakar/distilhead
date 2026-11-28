@@ -104,3 +104,16 @@ def test_built_corpus_validates_in_pack(toy, tmp_path):
     cb.build(toy, f, tmp_path / "o", target=5, fetch=fetcher(books))
     (toy / "corpus.yaml").write_text((tmp_path / "o/corpus/corpus.yaml").read_text())
     assert validate(toy) == []
+
+
+def test_cli_registers_corpus(toy, tmp_path):
+    from distilhead import cli
+
+    f = write_sources(tmp_path / "s.yaml", [src("s1", "a")], strata={"a": 1.0})
+    # network is never reached: the fetch fails, the source is reported, strata are short -> exit 1
+    assert (
+        cli.main(
+            ["corpus", str(toy), "--sources", str(f), "--out", str(tmp_path / "o"), "--target", "2"]
+        )
+        == 1
+    )

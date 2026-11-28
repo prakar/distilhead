@@ -135,3 +135,24 @@ def test_dry_run_calls_nothing(toy, tmp_path, capsys):
 def test_label_cli_refuses_without_key(toy, tmp_path, monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     assert cli.main(["label", str(toy), "--out", str(tmp_path / "o")]) == 1
+
+
+def test_label_corpus_target_reads_no_heldout_and_uses_separate_file(toy, tmp_path):
+    import yaml
+
+    barlock.lock(toy)
+    (toy / "corpus.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "sources": [],
+                "items": [{"id": "c9", "source": "s", "text": "Lovely service, will happily come back."}],
+            }
+        )
+    )
+    out, f = tmp_path / "out", Fake()
+    s = lrun.run_label(
+        toy, out, clear(toy, tmp_path), f.generate, ENV, progress=lambda m: None, target="corpus"
+    )
+    assert s["items_done"] == 1 and (out / "label" / "corpus_labels.jsonl").exists()
+    assert not (out / "label" / "labels.jsonl").exists()
+    assert not (out / "heldout_touches.jsonl").exists()
