@@ -26,8 +26,8 @@ class Fake:
         self.calls += 1
         if self.bad_first and self.calls == 1:
             return SimpleNamespace(text="not json", tokens_in=500, tokens_out=10)
-        text = next(t for t, *_ in TEXTS.values() if t in user)
-        _, s, u = next(v for v in TEXTS.values() if v[0] == text)
+        text = next((t for t, *_ in TEXTS.values() if t in user), "unknown")
+        _, s, u = next((v for v in TEXTS.values() if v[0] == text), (text, "neutral", "low"))
         q = self.quote if self.quote is not None else text.split(",")[0]
         rows = [{"id": "sentiment", "label": s, "quote": q if s != "neutral" else ""},
                 {"id": "urgency", "label": u, "quote": q if u != "low" else ""}]  # fmt: skip
@@ -145,7 +145,9 @@ def test_label_corpus_target_reads_no_heldout_and_uses_separate_file(toy, tmp_pa
         yaml.safe_dump(
             {
                 "sources": [],
-                "items": [{"id": "c9", "source": "s", "text": "Lovely service, will happily come back."}],
+                "items": [
+                    {"id": "c9", "source": "s", "text": "A different passage about the weather."}
+                ],
             }
         )
     )
