@@ -38,19 +38,27 @@ class CorpusError(Exception):
     pass
 
 
+class RateLimited(CorpusError):
+    """Server said stop (503/429 with Retry-After). Never retried: more requests only extend a block."""
+
+
+CRAWL_DELAY_S = 6
+
+
 def http_fetch(url: str) -> bytes:
-    last: Exception | None = None
-    for wait in (2, 8, 30):  # polite pause before each try, longer after each failure
-        time.sleep(wait)
-        req = urllib.request.Request(url, headers={"User-Agent": UA})
-        try:
-            with urllib.request.urlopen(req, timeout=60) as r:
-                return r.read()
-        except urllib.error.HTTPError as e:
-            last = e
-            if e.code not in (429, 500, 502, 503, 504):
-                raise
-    raise last  # type: ignore[misc]
+    time.sleep(CRAWL_DELAY_S)  # public archive: stay slow
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return r.read()
+    except urllib.error.HTTPError as e:
+        wait = e.headers.get("Retry-After")
+        if e.code in (429, 503) and wait:
+            hrs = f"{int(wait) / 3600:.1f} h" if wait.isdigit() else wait
+            raise RateLimited(
+                f"HTTP {e.code} with Retry-After {hrs}: stop and wait that long"
+            ) from e
+        raise
 
 
 def load_sources(path: Path) -> dict:
@@ -163,7 +171,8 @@ def build(
     raw_dir = out / "corpus" / "raw"
     raw_dir.mkdir(parents=True, exist_ok=True)
     by_source, report, failed = {}, [], []
-    for s in cfg["sources"]:
+    for n, s in enumerate(cfg["sources"], 1):
+        print(f"[{n}/{len(cfg['sources'])}] {s['id']} ...", flush=True)
         cache = raw_dir / f"{s['id']}.txt"
         try:
             if cache.exists():
@@ -182,6 +191,8 @@ def build(
             if s.get("end_marker"):
                 j = body.find(s["end_marker"])
                 body = body[:j] if j > 0 else body
+        except RateLimited:
+            raise  # fail early: the rest of the run would only extend the block
         except Exception as e:  # noqa: BLE001 - one bad source must not stop the rest
             failed.append((s["id"], f"{type(e).__name__}: {str(e)[:150]}"))
             continue

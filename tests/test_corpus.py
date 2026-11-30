@@ -117,3 +117,12 @@ def test_cli_registers_corpus(toy, tmp_path):
         )
         == 1
     )
+
+
+def test_rate_limit_aborts_the_run(toy, tmp_path):
+    def limited(url):
+        raise cb.RateLimited("HTTP 503 with Retry-After 6.0 h")
+
+    f = write_sources(tmp_path / "s.yaml", [src("s1", "a"), src("s2", "a")], strata={"a": 1.0})
+    with pytest.raises(cb.RateLimited):
+        cb.build(toy, f, tmp_path / "o", target=2, fetch=limited)
