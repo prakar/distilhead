@@ -50,7 +50,7 @@ def http_fetch(url: str) -> bytes:
     time.sleep(CRAWL_DELAY_S)  # public archive: stay slow
     req = urllib.request.Request(url, headers={"User-Agent": UA})
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:
             return r.read()
     except urllib.error.HTTPError as e:
         wait = e.headers.get("Retry-After")
@@ -62,38 +62,61 @@ def http_fetch(url: str) -> bytes:
         raise
 
 
+MIRRORS = (
+    "https://www.mirrorservice.org/sites/ftp.ibiblio.org/pub/docs/books/gutenberg",
+    "https://mirrors.xmission.com/gutenberg",
+    "https://aleph.gutenberg.org",
+    "https://gutenberg.pglaf.org",
+)
+FILE_NAMES = ("{n}-0.txt", "{n}.txt", "{n}-8.txt")  # UTF-8, ASCII, Latin-1 editions
+TIMEOUT_S = 25
+MAX_TIMEOUTS = 2
+
+
 def candidate_urls(url: str) -> list[str]:
-    """The listed url first, then the classic mirror layout for a Gutenberg ebook id (a different host)."""
+    """The listed url first, then the classic mirror layout (a different host each) for a Gutenberg ebook id."""
     m = re.search(r"/cache/epub/(\d+)/pg\1\.txt$", url)
     if not m:
         return [url]
     n = m.group(1)
     path = "/".join(n[:-1]) if len(n) > 1 else "0"
-    return [
-        url,
-        f"https://aleph.gutenberg.org/{path}/{n}/{n}-0.txt",
-        f"https://gutenberg.pglaf.org/{path}/{n}/{n}-0.txt",
-    ]
+    out = [url]
+    for base in MIRRORS:
+        out += [f"{base}/{path}/{n}/{f.format(n=n)}" for f in FILE_NAMES]
+    return out
 
 
-def fetch_any(urls: list[str], fetch: Fetch, blocked: set[str]) -> bytes:
-    """Try each host once; a rate-limited host is skipped for the rest of the run. All hosts blocked -> abort."""
+def fetch_any(urls: list[str], fetch: Fetch, dead: dict[str, int]) -> tuple[bytes, str]:
+    """Try urls in order. A host that rate-limits is dropped for the run; so is one that times out twice.
+    A 404 only skips that file name. Returns (bytes, url used)."""
     last: Exception | None = None
+    saw_missing = False
     for u in urls:
         host = urllib.parse.urlparse(u).netloc
-        if host in blocked:
+        if dead.get(host, 0) >= MAX_TIMEOUTS:
             continue
         try:
-            return fetch(u)
+            return fetch(u), u
         except RateLimited as e:
-            blocked.add(host)
+            dead[host] = MAX_TIMEOUTS
             print(f"  {host}: {e}", flush=True)
             last = e
-        except Exception as e:  # noqa: BLE001 - try the next host
+        except (TimeoutError, urllib.error.URLError) as e:
+            if isinstance(e, urllib.error.HTTPError):
+                last, saw_missing = e, True  # 404 and friends: try the next file name or host
+                continue
+            dead[host] = dead.get(host, 0) + 1
+            print(f"  {host}: {type(e).__name__} ({dead[host]}/{MAX_TIMEOUTS})", flush=True)
             last = e
-    if urls and all(urllib.parse.urlparse(u).netloc in blocked for u in urls):
+        except Exception as e:  # noqa: BLE001 - try the next url
+            last = e
+    if (
+        not saw_missing
+        and last is not None
+        and isinstance(last, (RateLimited, TimeoutError, urllib.error.URLError))
+    ):
         raise RateLimited(
-            "every host for this source is rate-limited; wait and re-run (cached files are kept)"
+            "every host for this source is blocked or timing out; wait and re-run (cached files are kept)"
         )
     raise last if last else CorpusError("no urls")
 
@@ -208,7 +231,7 @@ def build(
     raw_dir = out / "corpus" / "raw"
     raw_dir.mkdir(parents=True, exist_ok=True)
     by_source, report, failed = {}, [], []
-    blocked: set[str] = set()
+    dead: dict[str, int] = {}
     for n, s in enumerate(cfg["sources"], 1):
         print(f"[{n}/{len(cfg['sources'])}] {s['id']} ...", flush=True)
         cache = raw_dir / f"{s['id']}.txt"
@@ -216,7 +239,8 @@ def build(
             if cache.exists():
                 data = cache.read_bytes()
             else:
-                data = fetch_any(candidate_urls(s["url"]), fetch, blocked)
+                data, used = fetch_any(candidate_urls(s["url"]), fetch, dead)
+                print(f"  fetched from {used}", flush=True)
                 cache.write_bytes(data)
             raw = data.decode("utf-8", errors="replace")
             check_identity(raw, s)
