@@ -13,6 +13,7 @@ import random
 import re
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections import Counter
 from collections.abc import Callable
@@ -59,6 +60,42 @@ def http_fetch(url: str) -> bytes:
                 f"HTTP {e.code} with Retry-After {hrs}: stop and wait that long"
             ) from e
         raise
+
+
+def candidate_urls(url: str) -> list[str]:
+    """The listed url first, then the classic mirror layout for a Gutenberg ebook id (a different host)."""
+    m = re.search(r"/cache/epub/(\d+)/pg\1\.txt$", url)
+    if not m:
+        return [url]
+    n = m.group(1)
+    path = "/".join(n[:-1]) if len(n) > 1 else "0"
+    return [
+        url,
+        f"https://aleph.gutenberg.org/{path}/{n}/{n}-0.txt",
+        f"https://gutenberg.pglaf.org/{path}/{n}/{n}-0.txt",
+    ]
+
+
+def fetch_any(urls: list[str], fetch: Fetch, blocked: set[str]) -> bytes:
+    """Try each host once; a rate-limited host is skipped for the rest of the run. All hosts blocked -> abort."""
+    last: Exception | None = None
+    for u in urls:
+        host = urllib.parse.urlparse(u).netloc
+        if host in blocked:
+            continue
+        try:
+            return fetch(u)
+        except RateLimited as e:
+            blocked.add(host)
+            print(f"  {host}: {e}", flush=True)
+            last = e
+        except Exception as e:  # noqa: BLE001 - try the next host
+            last = e
+    if urls and all(urllib.parse.urlparse(u).netloc in blocked for u in urls):
+        raise RateLimited(
+            "every host for this source is rate-limited; wait and re-run (cached files are kept)"
+        )
+    raise last if last else CorpusError("no urls")
 
 
 def load_sources(path: Path) -> dict:
@@ -171,6 +208,7 @@ def build(
     raw_dir = out / "corpus" / "raw"
     raw_dir.mkdir(parents=True, exist_ok=True)
     by_source, report, failed = {}, [], []
+    blocked: set[str] = set()
     for n, s in enumerate(cfg["sources"], 1):
         print(f"[{n}/{len(cfg['sources'])}] {s['id']} ...", flush=True)
         cache = raw_dir / f"{s['id']}.txt"
@@ -178,7 +216,7 @@ def build(
             if cache.exists():
                 data = cache.read_bytes()
             else:
-                data = fetch(s["url"])
+                data = fetch_any(candidate_urls(s["url"]), fetch, blocked)
                 cache.write_bytes(data)
             raw = data.decode("utf-8", errors="replace")
             check_identity(raw, s)

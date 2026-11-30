@@ -126,3 +126,31 @@ def test_rate_limit_aborts_the_run(toy, tmp_path):
     f = write_sources(tmp_path / "s.yaml", [src("s1", "a"), src("s2", "a")], strata={"a": 1.0})
     with pytest.raises(cb.RateLimited):
         cb.build(toy, f, tmp_path / "o", target=2, fetch=limited)
+
+
+def test_mirror_urls_for_gutenberg_ids():
+    u = cb.candidate_urls("https://www.gutenberg.org/cache/epub/2680/pg2680.txt")
+    assert u[1] == "https://aleph.gutenberg.org/2/6/8/2680/2680-0.txt" and len(u) == 3
+    assert cb.candidate_urls("https://example.org/a.txt") == ["https://example.org/a.txt"]
+
+
+def test_blocked_host_falls_back_to_mirror_then_aborts():
+    calls = []
+
+    def f(url):
+        calls.append(url)
+        if "www.gutenberg.org" in url:
+            raise cb.RateLimited("503 Retry-After 6.0 h")
+        return b"ok"
+
+    urls = cb.candidate_urls("https://www.gutenberg.org/cache/epub/2680/pg2680.txt")
+    blocked = set()
+    assert cb.fetch_any(urls, f, blocked) == b"ok" and blocked == {"www.gutenberg.org"}
+    assert cb.fetch_any(urls, f, blocked) == b"ok"
+    assert sum("www.gutenberg.org" in c for c in calls) == 1  # a blocked host is not hit again
+
+    def all_down(url):
+        raise cb.RateLimited("503")
+
+    with pytest.raises(cb.RateLimited):
+        cb.fetch_any(urls, all_down, set())
