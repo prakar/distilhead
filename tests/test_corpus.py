@@ -175,3 +175,23 @@ def test_host_dropped_after_two_timeouts_and_all_dead_aborts():
         h = c.split("/")[2]
         per_host[h] = per_host.get(h, 0) + 1
     assert max(per_host.values()) == cb.MAX_TIMEOUTS
+
+
+def test_base_corpus_is_kept_and_not_reused(toy, tmp_path):
+    def w(n):
+        return "".join(chr(97 + (n // 26**d) % 26) for d in range(4))
+
+    def uniq(k, j):
+        base = (k == "s2") * 5000 + j * 100
+        return " ".join(w(base + i) + "ish" for i in range(100)) + "."
+
+    books = {k: book("Alpha", [uniq(k, j) for j in range(20)]) for k in ("s1", "s2")}
+    f = write_sources(tmp_path / "s.yaml", [src("s1", "a"), src("s2", "b")])
+    a = cb.build(toy, f, tmp_path / "o1", target=8, fetch=fetcher(books))
+    base = tmp_path / "o1/corpus/corpus.yaml"
+    b = cb.build(toy, f, tmp_path / "o2", target=8, fetch=fetcher(books), seed=1, base=base)
+    old = yaml.safe_load(base.read_text())["items"]
+    new = yaml.safe_load((tmp_path / "o2/corpus/corpus.yaml").read_text())["items"]
+    assert a["items"] == 8 and b["new_items"] == 8 and b["items"] == 16
+    assert {i["id"] for i in old} <= {i["id"] for i in new}
+    assert len({i["text"] for i in new}) == 16

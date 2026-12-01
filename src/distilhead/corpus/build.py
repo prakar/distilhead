@@ -223,9 +223,16 @@ def build(
     seed: int = 0,
     fetch: Fetch = http_fetch,
     per_source_cap: int = PER_SOURCE_CAP,
+    base: Path | None = None,
 ) -> dict:
+    """With `base` (an earlier corpus.yaml), new passages exclude anything in it and the result is base + new."""
     pack = load_pack(root)
     cfg = load_sources(sources_file)
+    base_doc = yaml.safe_load(base.read_text()) if base else {}
+    base_items = (base_doc or {}).get("items") or []
+    base_sources = (base_doc or {}).get("sources") or []
+    base_texts = {i["text"] for i in base_items}
+    base_sh = [shingles(i["text"]) for i in base_items]
     held_texts = heldout.read_texts(root, pack, out, purpose="corpus-exclusion")
     held = [shingles(t["text"]) for t in held_texts]
     raw_dir = out / "corpus" / "raw"
@@ -258,14 +265,14 @@ def build(
         except Exception as e:  # noqa: BLE001 - one bad source must not stop the rest
             failed.append((s["id"], f"{type(e).__name__}: {str(e)[:150]}"))
             continue
-        cand = [p for p in passages(body, s["id"]) if good(p)]
+        cand = [p for p in passages(body, s["id"]) if good(p) and p not in base_texts]
         dropped, keep, flagged = 0, [], set()
         shs = [shingles(p) for p in cand]
         for i, sh in enumerate(shs):
             if near_dup(sh, held):
                 flagged.update({i - 1, i, i + 1})  # adjacent passages go too
         for i, p in enumerate(cand):
-            if i in flagged:
+            if i in flagged or near_dup(shs[i], base_sh):
                 dropped += 1
             else:
                 keep.append(p)
@@ -298,7 +305,7 @@ def build(
         chosen += got
         if len(got) < q:
             short[stratum] = {"wanted": q, "got": len(got)}
-    items = []
+    items = list(base_items)
     for n, (s, p) in enumerate(sorted(chosen, key=lambda x: (x[0]["id"], x[1]))):
         items.append(
             {
@@ -308,10 +315,11 @@ def build(
             }
         )
     used = {i["source"] for i in items}
-    srcs = [
+    have = {b["id"] for b in base_sources}
+    srcs = list(base_sources) + [
         {k: s[k] for k in ("id", "title", "licence", "url", "stratum") if k in s}
         for s, _ in by_source.values()
-        if s["id"] in used
+        if s["id"] in used and s["id"] not in have
     ]
     d = out / "corpus"
     path = d / "corpus.yaml"
@@ -322,6 +330,7 @@ def build(
     )
     summary = {
         "items": len(items),
+        "new_items": len(items) - len(base_items),
         "target": target,
         "per_stratum": dict(
             Counter(next(s["stratum"] for s in srcs if s["id"] == i["source"]) for i in items)

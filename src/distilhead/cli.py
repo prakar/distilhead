@@ -78,6 +78,7 @@ def _corpus(a) -> int:
         a.target,
         a.seed,
         per_source_cap=a.per_source_cap,
+        base=a.base,
     )
     for r in s["sources"]:
         print(
@@ -87,7 +88,17 @@ def _corpus(a) -> int:
         print(f"FAILED {sid}: {why}")
     print(
         json.dumps(
-            {k: s[k] for k in ("items", "target", "per_stratum", "short_strata", "words_mean")},
+            {
+                k: s[k]
+                for k in (
+                    "items",
+                    "new_items",
+                    "target",
+                    "per_stratum",
+                    "short_strata",
+                    "words_mean",
+                )
+            },
             indent=2,
         )
     )
@@ -166,6 +177,12 @@ def main(argv: list[str] | None = None) -> int:
     cp.add_argument("--target", type=int, default=350)
     cp.add_argument("--seed", type=int, default=0)
     cp.add_argument("--per-source-cap", type=int, default=40)
+    cp.add_argument(
+        "--base",
+        type=Path,
+        default=None,
+        help="earlier corpus.yaml: exclude its passages, output = base + new (stage B)",
+    )
     cp.add_argument(
         "--to-pack", action="store_true", help="copy the result over <pack>/corpus.yaml"
     )
