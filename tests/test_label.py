@@ -189,3 +189,11 @@ def test_per_item_cost_counts_only_this_target(toy, tmp_path):
     assert s["spent_usd"] == pytest.approx(4 * one) and s["spent_usd_this_target"] == pytest.approx(
         one
     )
+
+
+def test_dry_run_corpus_counts_only_unlabelled_and_reads_no_heldout(toy, tmp_path):
+    barlock.lock(toy)
+    out = tmp_path / "out"
+    msg = lrun.dry_run(toy, out, (0.3, 2.5), 5.0, "gemini-2.5-flash", target="corpus")
+    assert "calls: 4 " in msg and "corpus passage" in msg
+    assert not (out / lrun.heldout.TOUCH_LOG).exists()

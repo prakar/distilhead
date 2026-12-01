@@ -40,7 +40,7 @@ def _label(a) -> int:
     if a.dry_run:
         model = "gemini-2.5-flash"
         price = cost.price_for(model, env)
-        print(lrun.dry_run(a.pack, a.out, price, a.cap_usd or pk.teacher.cap_usd, model))
+        print(lrun.dry_run(a.pack, a.out, price, a.cap_usd or pk.teacher.cap_usd, model, a.target))
         return 0
     key = env.get("GEMINI_API_KEY")
     if not key:

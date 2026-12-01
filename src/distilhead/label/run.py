@@ -107,15 +107,28 @@ def _done(path: Path, key: tuple[str, str]) -> set[str]:
     return done
 
 
-def dry_run(root: Path, out: Path, price: tuple[float, float], cap: float, model: str) -> str:
+def dry_run(
+    root: Path,
+    out: Path,
+    price: tuple[float, float],
+    cap: float,
+    model: str,
+    target: str = "heldout",
+) -> str:
     """Writes nothing, makes no calls, resolves no model (so the price and model are ASSUMPTIONS)."""
     pack = load_pack(root)
     system, user = split_prompt((root / pack.teacher.prompt_file).read_text())
-    n = len(load_items(root, pack, out, "label-dry-run"))
+    if target == "corpus":  # no held-out read; counts only passages with no label yet
+        items = (load_yaml(root / pack.files.corpus) or {}).get("items", [])
+        path = out / "label" / "corpus_labels.jsonl"
+        done = _done(path, (prompt_sha(root, pack), model))
+        n, what = len([i for i in items if i["id"] not in done]), "unlabelled corpus passage"
+    else:
+        n, what = len(load_items(root, pack, out, "label-dry-run")), "held-out text"
     tin = (len(system) + len(user)) // 4 + 300  # chars/4 plus passage allowance, rough
     per = cost.call_cost(price, tin, EST_OUT_TOKENS)
     return (
-        f"calls: {n} (one per held-out text; retries add up to {MAX_ATTEMPTS - 1} more each)\n"
+        f"calls: {n} (one per {what}; retries add up to {MAX_ATTEMPTS - 1} more each)\n"
         f"assumed model {model}, price in/out per 1M tokens {price}\n"
         f"estimated per call ~${per:.4f} (UNMEASURED), total ~${per * n:.3f}, cap ${cap:.2f}\n"
         f"pilot = first {PILOT_ITEMS} texts; nothing was called or written"
