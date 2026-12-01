@@ -158,3 +158,34 @@ def test_label_corpus_target_reads_no_heldout_and_uses_separate_file(toy, tmp_pa
     assert s["items_done"] == 1 and (out / "label" / "corpus_labels.jsonl").exists()
     assert not (out / "label" / "labels.jsonl").exists()
     assert not (out / "heldout_touches.jsonl").exists()
+
+
+def test_per_item_cost_counts_only_this_target(toy, tmp_path):
+    import yaml
+
+    barlock.lock(toy)
+    out = tmp_path / "out"
+    cl = clear(toy, tmp_path)
+    lrun.run_label(toy, out, cl, Fake().generate, ENV, progress=lambda m: None)  # held-out first
+    (toy / "corpus.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "sources": [],
+                "items": [{"id": "c9", "source": "s", "text": "A passage about the weather."}],
+            }
+        )
+    )
+    s = lrun.run_label(
+        toy,
+        out,
+        clear(toy, tmp_path),
+        Fake().generate,
+        ENV,
+        progress=lambda m: None,
+        target="corpus",
+    )
+    one = cost.call_cost((0.30, 2.50), 500, 100)
+    assert s["usd_per_item_measured"] == pytest.approx(one)
+    assert s["spent_usd"] == pytest.approx(4 * one) and s["spent_usd_this_target"] == pytest.approx(
+        one
+    )

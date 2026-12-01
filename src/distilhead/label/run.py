@@ -153,6 +153,8 @@ def run_label(
         items = (load_yaml(root / pack.files.corpus) or {}).get("items", [])
     done = _done(path, (psha, model))
     todo = [i for i in items if i["id"] not in done]
+    if target == "corpus":  # stable pseudo-random order, so the pilot samples across sources
+        todo.sort(key=lambda i: hashlib.sha256(i["id"].encode()).hexdigest())
     if continue_full:
         if len(done) < min(PILOT_ITEMS, len(items)):
             raise ValueError(f"run the {PILOT_ITEMS}-item pilot first ({len(done)} done)")
@@ -205,7 +207,8 @@ def run_label(
             progress(f"{it['id']:36s} {'ok' if rec['ok'] else 'FAILED ' + str(rec['errors'])[:80]}")
     done = _done(path, (psha, model))
     spent, n_calls = ledger.spent, ledger.calls()
-    per_item = spent / len(done) if done else None
+    mine = ledger.spent_on(i["id"] for i in items)  # this target only; the cap counts everything
+    per_item = mine / len(done) if done else None
     summary = {
         "model": model,
         "prompt_sha": psha,
@@ -215,8 +218,9 @@ def run_label(
         "cap_usd": ledger.cap,
         "calls": n_calls,
         "usd_per_item_measured": per_item,
+        "spent_usd_this_target": mine,
         "usd_extrapolated_all_items": (
-            cost.extrapolate(spent, len(done), len(items)) if done else None
+            cost.extrapolate(mine, len(done), len(items)) if done else None
         ),
         "stopped_by_cap": stopped,
     }

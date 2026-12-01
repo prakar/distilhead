@@ -73,6 +73,15 @@ class Ledger:
     def spent(self) -> float:
         return sum(e["cost_usd"] for e in self._read() if e["type"] == "call")
 
+    def spent_on(self, item_ids) -> float:
+        """Cost of calls whose key is '<item>#<attempt>' for the given items (this target only)."""
+        ids = set(item_ids)
+        return sum(
+            e["cost_usd"]
+            for e in self._read()
+            if e["type"] == "call" and e["key"].rsplit("#", 1)[0] in ids
+        )
+
     def check(self, worst_case_usd: float) -> None:
         """Call before every API call."""
         if not math.isfinite(worst_case_usd) or worst_case_usd < 0:
