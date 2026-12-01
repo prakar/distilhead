@@ -170,6 +170,19 @@ def main(argv: list[str] | None = None) -> int:
         "--to-pack", action="store_true", help="copy the result over <pack>/corpus.yaml"
     )
 
+    tr = sub.add_parser(
+        "train", help="fit one linear head per dimension on teacher-labelled passages ($0)"
+    )
+    tr.add_argument("pack", type=Path)
+    tr.add_argument("--out", type=Path, default=Path("out"))
+    tr.add_argument("--embedder", choices=["hash", "encoder"], default="encoder")
+    tr.add_argument("--gate-override-reason", default=None)
+
+    pr = sub.add_parser("predict", help="trained heads on held-out texts -> predictions for `eval`")
+    pr.add_argument("pack", type=Path)
+    pr.add_argument("--out", type=Path, default=Path("out"))
+    pr.add_argument("--embedder", choices=["hash", "encoder"], default="encoder")
+
     gt = sub.add_parser(
         "gate", help="teacher-ceiling: score the teacher's labels under the frozen bar"
     )
@@ -197,6 +210,16 @@ def main(argv: list[str] | None = None) -> int:
             return _label(a)
         if a.cmd == "gate":
             return _gate(a)
+        if a.cmd in ("train", "predict"):
+            from .train import heads
+
+            emb = embedders.load(a.embedder, load_pack(a.pack).encoder)
+            if a.cmd == "train":
+                r = heads.train(a.pack, a.out, emb, a.gate_override_reason)
+                print(json.dumps(r, indent=2))
+            else:
+                print(heads.predict(a.pack, a.out, emb))
+            return 0
         if a.cmd == "corpus":
             return _corpus(a)
         if a.cmd == "run":

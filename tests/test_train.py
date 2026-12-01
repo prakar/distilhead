@@ -1,0 +1,63 @@
+import json
+
+import pytest
+
+from distilhead import barlock
+from distilhead.embed.embedders import HashEmbedder
+from distilhead.train import heads
+
+POS = "great lovely happy wonderful"
+NEG = "broken awful angry terrible"
+
+
+def setup(toy, out, bar_pass=True, prompt_b="p1"):
+    barlock.lock(toy)
+    items = [
+        {"id": f"t{i}", "source": "toy-authored", "text": f"{(POS if i % 2 else NEG)} item{i}"}
+        for i in range(12)
+    ]
+    (toy / "corpus.yaml").write_text(
+        json.dumps({"sources": [{"id": "toy-authored", "licence": "MIT"}], "items": items})
+    )
+    (out / "label").mkdir(parents=True)
+    rows = [
+        {"item": i["id"], "ok": True, "model": "m", "prompt_sha": "p1",
+         "labels": {"sentiment": "positive" if int(i["id"][1:]) % 2 else "negative",
+                    "urgency": "low" if int(i["id"][1:]) % 2 else "high"}}
+        for i in items
+    ]  # fmt: skip
+    (out / "label" / "corpus_labels.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    (out / "label" / "manifest.json").write_text(
+        json.dumps({"params": {"model": "m", "prompt_sha": "p1"}})
+    )
+    (out / "label_corpus").mkdir()
+    (out / "label_corpus" / "manifest.json").write_text(
+        json.dumps({"params": {"model": "m", "prompt_sha": prompt_b}})
+    )
+    (out / "gate").mkdir()
+    (out / "gate" / "manifest.json").write_text(json.dumps({"params": {"bar_pass": bar_pass}}))
+
+
+def test_train_and_predict(toy, tmp_path):
+    out = tmp_path / "out"
+    setup(toy, out)
+    s = heads.train(toy, out, HashEmbedder())
+    assert s["passages"] == 12 and (out / "train" / "heads.json").exists()
+    p = heads.predict(toy, out, HashEmbedder())
+    assert p.exists() and p.read_text().strip()
+    assert json.loads(p.read_text().splitlines()[0])["label"]
+
+
+def test_refuses_failed_gate(toy, tmp_path):
+    out = tmp_path / "out"
+    setup(toy, out, bar_pass=False)
+    with pytest.raises(heads.GateRefused):
+        heads.train(toy, out, HashEmbedder())
+    assert heads.train(toy, out, HashEmbedder(), gate_override="test")["gate"]["override_reason"]
+
+
+def test_refuses_prompt_mismatch(toy, tmp_path):
+    out = tmp_path / "out"
+    setup(toy, out, prompt_b="p2")
+    with pytest.raises(heads.GateRefused):
+        heads.train(toy, out, HashEmbedder())
