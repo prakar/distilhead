@@ -72,3 +72,24 @@ def test_diagnose_runs_offline(toy, tmp_path):
     (out / "label" / "labels.jsonl").write_text("")
     txt = diagnose.diagnose(toy, out, HashEmbedder(), "sentiment", n=2)
     assert "DIMENSION sentiment" in txt and "WHOLE-DIMENSION SEPARATION" in txt
+
+
+def test_trace_runs_offline(toy, tmp_path):
+    import yaml
+
+    from distilhead.train import trace
+
+    out = tmp_path / "out"
+    setup(toy, out)
+    heads.train(toy, out, HashEmbedder())
+    h = yaml.safe_load((toy / "heldout.yaml").read_text())["items"][0]["id"]
+    rec = {"item": h, "ok": True, "reading": [], "labels": {}}
+    (out / "label" / "labels.jsonl").write_text(json.dumps(rec) + "\n")
+    (out / "label" / "corpus_labels.jsonl").write_text(
+        "".join(json.dumps({**json.loads(ln), "reading": []}) + "\n"
+                for ln in (out / "label" / "corpus_labels.jsonl").read_text().splitlines())
+    )  # fmt: skip
+    pf = tmp_path / "p.yaml"
+    pf.write_text(yaml.safe_dump({"pairs": [["great lovely day", "awful broken day"]]}))
+    txt = trace.trace(toy, out, HashEmbedder(), h, "sentiment", pairs=pf)
+    assert "[1] INPUT" in txt and "[7] PAIR PROBE" in txt

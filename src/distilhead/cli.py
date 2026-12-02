@@ -196,6 +196,14 @@ def main(argv: list[str] | None = None) -> int:
     dg.add_argument("-n", type=int, default=5)
     dg.add_argument("--embedder", default="encoder")
 
+    tc = sub.add_parser("trace", help="follow ONE passage through every stage, one dimension ($0)")
+    tc.add_argument("pack", type=Path)
+    tc.add_argument("--out", type=Path, default=Path("out"))
+    tc.add_argument("--item", required=True)
+    tc.add_argument("--dimension", required=True)
+    tc.add_argument("--pairs", type=Path, default=None, help="yaml: pairs: [[text_a, text_b], ...]")
+    tc.add_argument("--embedder", default="encoder")
+
     tr = sub.add_parser(
         "train", help="fit one linear head per dimension on teacher-labelled passages ($0)"
     )
@@ -245,6 +253,12 @@ def main(argv: list[str] | None = None) -> int:
                 print(json.dumps(r, indent=2))
             else:
                 print(heads.predict(a.pack, a.out, emb))
+            return 0
+        if a.cmd == "trace":
+            from .train import trace
+
+            emb = embedders.load(a.embedder, load_pack(a.pack).encoder)
+            print(trace.trace(a.pack, a.out, emb, a.item, a.dimension, a.pairs))
             return 0
         if a.cmd == "diagnose":
             from .train import diagnose
