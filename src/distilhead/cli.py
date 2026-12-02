@@ -187,6 +187,15 @@ def main(argv: list[str] | None = None) -> int:
         "--to-pack", action="store_true", help="copy the result over <pack>/corpus.yaml"
     )
 
+    dg = sub.add_parser(
+        "diagnose", help="case study of the most confident reversals in ONE dimension ($0)"
+    )
+    dg.add_argument("pack", type=Path)
+    dg.add_argument("--out", type=Path, default=Path("out"))
+    dg.add_argument("--dimension", required=True)
+    dg.add_argument("-n", type=int, default=5)
+    dg.add_argument("--embedder", default="encoder")
+
     tr = sub.add_parser(
         "train", help="fit one linear head per dimension on teacher-labelled passages ($0)"
     )
@@ -236,6 +245,12 @@ def main(argv: list[str] | None = None) -> int:
                 print(json.dumps(r, indent=2))
             else:
                 print(heads.predict(a.pack, a.out, emb))
+            return 0
+        if a.cmd == "diagnose":
+            from .train import diagnose
+
+            emb = embedders.load(a.embedder, load_pack(a.pack).encoder)
+            print(diagnose.diagnose(a.pack, a.out, emb, a.dimension, a.n))
             return 0
         if a.cmd == "corpus":
             return _corpus(a)

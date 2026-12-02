@@ -61,3 +61,14 @@ def test_refuses_prompt_mismatch(toy, tmp_path):
     setup(toy, out, prompt_b="p2")
     with pytest.raises(heads.GateRefused):
         heads.train(toy, out, HashEmbedder())
+
+
+def test_diagnose_runs_offline(toy, tmp_path):
+    from distilhead.train import diagnose
+
+    out = tmp_path / "out"
+    setup(toy, out)
+    heads.train(toy, out, HashEmbedder())
+    (out / "label" / "labels.jsonl").write_text("")
+    txt = diagnose.diagnose(toy, out, HashEmbedder(), "sentiment", n=2)
+    assert "DIMENSION sentiment" in txt and "WHOLE-DIMENSION SEPARATION" in txt
