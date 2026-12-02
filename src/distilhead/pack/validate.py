@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import sys
 from pathlib import Path
 
 import yaml
@@ -18,7 +20,19 @@ def load_yaml(p: Path):
 
 
 def load_pack(root: Path) -> Pack:
-    return Pack.model_validate(load_yaml(root / "pack.yaml"))
+    pack = Pack.model_validate(load_yaml(root / "pack.yaml"))
+    override = os.environ.get("DISTILHEAD_ENCODER", "").strip()
+    if override:  # experiment only: never silent, always a pinned revision
+        enc_id, _, rev = override.partition("@")
+        if not enc_id or not rev:
+            raise ValueError("DISTILHEAD_ENCODER must be '<model id>@<pinned revision sha>'")
+        print(
+            f"NOTE: encoder overridden by DISTILHEAD_ENCODER: {enc_id}@{rev[:12]}", file=sys.stderr
+        )
+        pack = pack.model_copy(
+            update={"encoder": pack.encoder.model_copy(update={"id": enc_id, "revision": rev})}
+        )
+    return pack
 
 
 def bar_hash(root: Path, pack: Pack) -> str:

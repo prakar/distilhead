@@ -74,3 +74,13 @@ def test_run_end_to_end_offline(toy, tmp_path):
 def test_empty_denylist(toy):
     (toy / "denylist.txt").write_text("# empty\n")
     assert any("denylist is empty" in e for e in validate(toy))
+
+
+def test_encoder_override_needs_pinned_revision(toy, monkeypatch):
+    from distilhead.pack.validate import load_pack
+
+    monkeypatch.setenv("DISTILHEAD_ENCODER", "some/model")
+    with pytest.raises(ValueError, match="pinned revision"):
+        load_pack(toy)
+    monkeypatch.setenv("DISTILHEAD_ENCODER", "some/model@abc123")
+    assert load_pack(toy).encoder.id == "some/model"
