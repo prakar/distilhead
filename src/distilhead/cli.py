@@ -204,6 +204,13 @@ def main(argv: list[str] | None = None) -> int:
     tc.add_argument("--pairs", type=Path, default=None, help="yaml: pairs: [[text_a, text_b], ...]")
     tc.add_argument("--embedder", default="encoder")
 
+    ex = sub.add_parser("experiment", help="compare feature variants by training CV only ($0)")
+    ex.add_argument("pack", type=Path)
+    ex.add_argument("--out", type=Path, default=Path("out"))
+    ex.add_argument("--pairs", type=Path, default=None)
+    ex.add_argument("--pair-dimension", default=None)
+    ex.add_argument("--embedder", default="encoder")
+
     tr = sub.add_parser(
         "train", help="fit one linear head per dimension on teacher-labelled passages ($0)"
     )
@@ -253,6 +260,12 @@ def main(argv: list[str] | None = None) -> int:
                 print(json.dumps(r, indent=2))
             else:
                 print(heads.predict(a.pack, a.out, emb))
+            return 0
+        if a.cmd == "experiment":
+            from .train import experiment
+
+            emb = embedders.load(a.embedder, load_pack(a.pack).encoder)
+            print(experiment.run(a.pack, a.out, emb, a.pairs, a.pair_dimension))
             return 0
         if a.cmd == "trace":
             from .train import trace

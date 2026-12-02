@@ -93,3 +93,16 @@ def test_trace_runs_offline(toy, tmp_path):
     pf.write_text(yaml.safe_dump({"pairs": [["great lovely day", "awful broken day"]]}))
     txt = trace.trace(toy, out, HashEmbedder(), h, "sentiment", pairs=pf)
     assert "[1] INPUT" in txt and "[7] PAIR PROBE" in txt
+
+
+def test_experiment_runs_offline(toy, tmp_path):
+    import yaml
+
+    from distilhead.train import experiment
+
+    out = tmp_path / "out"
+    setup(toy, out)
+    pf = tmp_path / "p.yaml"
+    pf.write_text(yaml.safe_dump({"pairs": [["great lovely day", "awful broken day"]]}))
+    txt = experiment.run(toy, out, HashEmbedder(), pf, "sentiment")
+    assert "A raw" in txt and "D B+C" in txt and "PAIR PROBE" in txt
