@@ -106,3 +106,23 @@ def test_experiment_runs_offline(toy, tmp_path):
     pf.write_text(yaml.safe_dump({"pairs": [["great lovely day", "awful broken day"]]}))
     txt = experiment.run(toy, out, HashEmbedder(), pf, "sentiment")
     assert "A raw" in txt and "D B+C" in txt and "PAIR PROBE" in txt
+
+
+def test_weak_and_demoted_cells_are_left_out_of_training(toy, tmp_path):
+    from distilhead.pack.validate import load_pack
+
+    out = tmp_path / "out"
+    setup(toy, out)
+    pack = load_pack(toy)
+    pack.head.min_strength, pack.head.drop_demoted = 3, True
+    pack.teacher.output.strength_key = "strength"
+    rd = lambda lab, st: [{"id": "sentiment", "label": lab, "strength": st}]
+    rows = [
+        {"item": "t1", "ok": True, "reading": rd("positive", 2)},
+        {"item": "t2", "ok": True, "reading": rd("positive", 3)},
+        {"item": "t3", "ok": True, "reading": rd("neutral", 1)},
+    ]
+    (out / "label" / "corpus_labels.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    items = [{"id": f"t{i}"} for i in (1, 2, 3)]
+    drop = heads.dropped_cells(pack, out, items)
+    assert drop == {("t1", "sentiment"): "weak"}

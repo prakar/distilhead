@@ -103,6 +103,7 @@ pack = {
             "id_key": "id",
             "label_key": "stance",
             "quote_key": "evidence_quote",
+            "strength_key": "relevance",
         },
         "demote": [
             {
@@ -132,7 +133,14 @@ pack = {
         "max_len": 512,
         "pooling": "mean",
     },
-    "head": {"type": "logreg", "class_weight": "balanced", "seed": 0, "c_grid": [0.1, 1.0, 10.0]},
+    "head": {
+        "type": "logreg",
+        "class_weight": "balanced",
+        "seed": 0,
+        "c_grid": [0.1, 1.0, 10.0],
+        "min_strength": 3,
+        "drop_demoted": True,
+    },
 }
 (HERE / "pack.yaml").write_text(
     yaml.safe_dump(pack, sort_keys=False, allow_unicode=True, width=10**6)

@@ -68,6 +68,33 @@ def load_training_set(root: Path, out: Path, pack) -> tuple[list[dict], dict[str
     return [items[i] for i in labels], labels
 
 
+def dropped_cells(pack, out: Path, items: list[dict]) -> dict[tuple[str, str], str]:
+    """Cells to leave out of training: weak non-abstain readings, and readings the pack demotes."""
+    h, o = pack.head, pack.teacher.output
+    if h.min_strength is None and not h.drop_demoted:
+        return {}
+    want = {i["id"] for i in items}
+    abstain = {d.id: pack.label_sets[d.label_set].abstain for d in pack.dimensions}
+    drop: dict[tuple[str, str], str] = {}
+    for ln in (out / "label" / "corpus_labels.jsonl").read_text().splitlines():
+        rec = json.loads(ln)
+        if not rec.get("ok") or rec["item"] not in want:
+            continue
+        for r in rec.get("reading", []):
+            d, lab = r.get(o.id_key), r.get(o.label_key)
+            if d not in abstain or lab == abstain[d]:
+                continue
+            strength = r.get(o.strength_key) if o.strength_key else None
+            if h.min_strength is not None and (strength is None or int(strength) < h.min_strength):
+                drop[(rec["item"], d)] = "weak"
+            elif h.drop_demoted and any(
+                lab == dm.from_label and str(r.get(dm.field, "")).strip().lower() == dm.equals
+                for dm in pack.teacher.demote
+            ):
+                drop[(rec["item"], d)] = "demoted"
+    return drop
+
+
 def embed_cached(embedder: Embedder, texts: list[str], cache: Path, tag: str) -> np.ndarray:
     key = hashlib.sha256((tag + "\0" + "\0".join(texts)).encode()).hexdigest()[:16]
     f = cache / f"emb_{key}.npy"
@@ -147,16 +174,22 @@ def train(root: Path, out: Path, embedder: Embedder, gate_override: str | None =
         f"{pack.encoder.id}@{pack.encoder.revision}",
     )
     heads = {}
+    drop = dropped_cells(pack, out, items)
     for d in pack.dimensions:
-        y = [labels[i["id"]][d.id] for i in items]
+        keep = [n for n, i in enumerate(items) if (i["id"], d.id) not in drop]
+        y = [labels[items[n]["id"]][d.id] for n in keep]
         heads[d.id] = fit_head(
-            x,
+            x[keep],
             y,
             pack.head.c_grid,
             pack.head.seed,
             pack.head.class_weight,
-            groups=[i["source"] for i in items],
+            groups=[items[n]["source"] for n in keep],
         )
+        heads[d.id]["dropped"] = {
+            r: sum(1 for (_, dd), why in drop.items() if dd == d.id and why == r)
+            for r in ("weak", "demoted")
+        }
     model = {
         "encoder": {
             "id": pack.encoder.id,
@@ -189,7 +222,12 @@ def train(root: Path, out: Path, embedder: Embedder, gate_override: str | None =
         "passages": len(items),
         "gate": gate,
         "heads": {
-            k: {"c": v["c"], "counts": v["counts"], "cv": v.get("cv_balanced_accuracy")}
+            k: {
+                "c": v["c"],
+                "counts": v["counts"],
+                "dropped": v["dropped"],
+                "cv": v.get("cv_balanced_accuracy"),
+            }
             for k, v in heads.items()
         },
     }

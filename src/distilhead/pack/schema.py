@@ -49,6 +49,7 @@ class TeacherOutput(_M):
     id_key: str = "id"
     label_key: str = "label"
     quote_key: str = "quote"
+    strength_key: str | None = None  # how strongly the teacher says the dimension is addressed
 
 
 class Demotion(_M):
@@ -92,6 +93,10 @@ class Head(_M):
     class_weight: str = "balanced"
     seed: int
     c_grid: list[float] = Field(min_length=1)
+    min_strength: int | None = None  # train only on non-abstain readings at least this strong
+    drop_demoted: bool = (
+        False  # skip readings the pack demotes: the encoder cannot see what triggers it
+    )
 
 
 class Files(_M):
