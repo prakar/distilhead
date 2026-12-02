@@ -13,3 +13,9 @@ Default and maximum pack cap is $5. Raising it needs the logged `Ledger.raise_ca
 
 ## D3. Scope
 Python only in v1. Code licence MIT.
+
+## D4. Moral Compass pack: the embedding head did not pass the bar (2026-12-02)
+- Frozen bge-small-en-v1.5 plus one linear head per dimension, trained on Gemini labels of 620 public-domain passages, scored 91 reversals and 0.52 same-side on the 483 counted held-out cells (bar: at most 6 and at least 0.65). Teacher alone passes (0 reversals, 0.74), so the limit is the encoder-plus-head, not the labels.
+- Tried and rejected: more data (350 to 620 passages, no change), dropping weak and reported labels (41 reversals, but only by going silent), centring, rubric closeness, exemplar closeness (all below the raw embedding in book-held-out cross-validation).
+- Not tried: a larger encoder (about 400 MB, against the light-app goal), encoder fine-tuning, a learned stance direction from contrast pairs, a two-stage head.
+- Decision: the Moral Compass app keeps its current build. The pack and tooling stay in the repo as the evaluation record. Details: the owner's vault note "Distilhead - Embedding Head Evaluation and Limits".

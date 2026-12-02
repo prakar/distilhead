@@ -2,7 +2,7 @@
 
 Keep a small text encoder frozen, train lightweight heads on it from an LLM teacher's labels, and run the result offline with no LLM. Domain content lives in packs; the core has none (a CI test enforces this). Not affiliated with Hugging Face or DistilBERT.
 
-Step 0 status: scaffold, pack schema, toy pack, provider/model guard, cost ledger. No labelling, embedding or training yet.
+Status: the pipeline runs end to end (pack schema, guards and cost cap, eval harness, corpus builder, teacher labelling, head training, scoring against a frozen bar). On the Moral Compass pack the trained head did not pass its bar; see `DECISIONS.md` D4.
 
 ## Quickstart
 
