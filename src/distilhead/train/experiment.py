@@ -2,9 +2,10 @@
 
 Variants (per dimension):
   A  raw frozen-encoder vector (what `train` uses today)
-  B  centred: subtract the training mean, drop the top components (the shared 'everything is similar' part)
   C  rubric closeness: z-scored cosine of the passage, and of its best sentence, to each label's rubric text
-  D  B and C together (every column z-scored)
+  E  exemplar closeness: how close the passage's sentences are to the teacher's evidence quotes for each
+     label (strong readings only, never from the passage's own book)
+  A+E both
 No held-out text or label is read here. A pair probe shows whether each variant can tell two texts apart.
 """
 
@@ -48,8 +49,56 @@ def rubric_features(whole: np.ndarray, sent: list[np.ndarray], protos: np.ndarra
     return np.array(rows)
 
 
+def exemplar_features(
+    sx: list[np.ndarray],
+    src: list[str],
+    banks: dict[str, tuple[np.ndarray, list[str]]],
+    top: int = 5,
+) -> np.ndarray:
+    """Per label: mean of the `top` best exemplar matches (best sentence each), exemplars from the
+    passage's own source excluded; then the best match over all labels (low = nothing addressed)."""
+    rows = []
+    for s, own in zip(sx, src, strict=True):
+        f, best = [], []
+        for e, es in banks.values():
+            keep = [k for k, o in enumerate(es) if o != own]
+            sims = (s @ e[keep].T).max(axis=0) if keep else np.zeros(1)
+            t = np.sort(sims)[::-1][:top]
+            f += [float(t.mean()), float(t[0])]
+            best.append(float(t[0]))
+        rows.append(f + [max(best, default=0.0)])
+    return np.array(rows)
+
+
 def _z(a: np.ndarray, mu: np.ndarray, sd: np.ndarray) -> np.ndarray:
     return (a - mu) / np.where(sd == 0, 1.0, sd)
+
+
+def exemplar_banks(pack, out: Path, items: list[dict], labels: dict, embedder: Embedder, tag: str):
+    """{dimension: {label: (embeddings, source of each exemplar)}} from the teacher's own evidence quotes."""
+    o, h = pack.teacher.output, pack.head
+    src = {i["id"]: i["source"] for i in items}
+    want = {d.id: pack.label_sets[d.label_set].abstain for d in pack.dimensions}
+    quotes: dict[str, dict[str, list[tuple[str, str]]]] = {d: {} for d in want}
+    for ln in (out / "label" / "corpus_labels.jsonl").read_text().splitlines():
+        rec = json.loads(ln)
+        if not rec.get("ok") or rec["item"] not in src:
+            continue
+        for r in rec.get("reading", []):
+            d, q = r.get(o.id_key), str(r.get(o.quote_key) or "").strip()
+            lab = labels[rec["item"]].get(d)
+            strong = (o.strength_key is None) or int(r.get(o.strength_key) or 0) >= (
+                h.min_strength or 0
+            )
+            if d in want and q and lab and lab != want[d] and strong and len(q.split()) >= 4:
+                quotes[d].setdefault(lab, []).append((q[:400], src[rec["item"]]))
+    banks = {}
+    for d, by in quotes.items():
+        banks[d] = {}
+        for lab, qs in by.items():
+            e = embed_cached(embedder, [q for q, _ in qs], out / "train", f"{tag}|quotes|{d}|{lab}")
+            banks[d][lab] = (e, [s for _, s in qs])
+    return banks
 
 
 def run(
@@ -70,11 +119,10 @@ def run(
     cuts = np.cumsum([0] + [len(s) for s in sents])
     sx = [fx[cuts[i] : cuts[i + 1]] for i in range(len(sents))]
     proto = load_yaml(root / pack.files.prototypes)
-    mean, comps = fit_centring(x)
-    xb = centre(x, mean, comps)
+    banks = exemplar_banks(pack, out, items, labels, embedder, tag)
     cfg = pack.head
     groups = [i["source"] for i in items]
-    L, table, per_dim = [], {}, {}
+    L, table, per_dim, state = [], {}, {}, {}
     for d in pack.dimensions:
         cl = pack.label_sets[d.label_set].labels
         P = np.stack([embedder.embed(proto[d.id][c]).mean(axis=0) for c in cl])
@@ -82,70 +130,51 @@ def run(
         fc = rubric_features(x, sx, P)
         mu, sd = fc.mean(axis=0), fc.std(axis=0)
         zc = _z(fc, mu, sd)
-        bm, bs = xb.mean(axis=0), xb.std(axis=0)
-        zb = _z(xb, bm, bs)
+        fe = exemplar_features(sx, groups, banks[d.id])
+        em, es = fe.mean(axis=0), fe.std(axis=0)
+        ze = _z(fe, em, es)
         y = [labels[i["id"]][d.id] for i in items]
+        views = {"A raw": x, "C rubric": zc, "E exemplars": ze, "A+E": np.hstack([x, ze])}
         res = {}
-        for name, feats in (
-            ("A raw", x),
-            ("B centred", xb),
-            ("C rubric", zc),
-            ("D B+C", np.hstack([zb, zc])),
-        ):
+        for name, feats in views.items():
             h = fit_head(feats, y, cfg.c_grid, cfg.seed, cfg.class_weight, groups=groups)
             cv = h.get("cv_balanced_accuracy") or {}
             res[name] = max(cv.values()) if cv else float("nan")
-        per_dim[d.id] = (res, dict.fromkeys(cl, 0) | {c: y.count(c) for c in set(y)})
+            if d.id == pair_dimension:
+                state[name] = h
+        per_dim[d.id] = res
         for k, v in res.items():
             table.setdefault(k, []).append(v)
-        d_state = (mean, comps, P, mu, sd, bm, bs, y)
         if d.id == pair_dimension:
-            pair_state = d_state
+            pstate = (P, mu, sd, em, es, banks[d.id])
     L.append(
-        "5-fold CV balanced accuracy on TRAINING passages, whole books held out together (chance = 0.25 for 4 labels; higher is better)"
+        "5-fold CV balanced accuracy on TRAINING passages, whole books held out together"
+        " (chance = 0.25 for 4 labels; exemplars never come from the passage's own book)"
     )
-    L.append(f"{'dimension':22s}" + "".join(f"{k:>12s}" for k in table))
+    L.append(f"{'dimension':22s}" + "".join(f"{k:>13s}" for k in table))
     for d in pack.dimensions:
-        L.append(f"{d.id:22s}" + "".join(f"{per_dim[d.id][0][k]:12.3f}" for k in table))
-    L.append(f"{'MEAN':22s}" + "".join(f"{np.nanmean(v):12.3f}" for v in table.values()))
+        L.append(f"{d.id:22s}" + "".join(f"{per_dim[d.id][k]:13.3f}" for k in table))
+    L.append(f"{'MEAN':22s}" + "".join(f"{np.nanmean(v):13.3f}" for v in table.values()))
     if pairs and pair_dimension:
-        mean, comps, P, mu, sd, bm, bs, y = pair_state
-        d = next(d for d in pack.dimensions if d.id == pair_dimension)
-        cl = pack.label_sets[d.label_set].labels
+        P, mu, sd, em, es, bank = pstate
 
         def feats(txts):
             e = embedder.embed(txts)
             ss = [embedder.embed(_sentences(t)) for t in txts]
-            eb = centre(e, mean, comps)
             zc = _z(rubric_features(e, ss, P), mu, sd)
-            return {
-                "A raw": e,
-                "B centred": eb,
-                "C rubric": zc,
-                "D B+C": np.hstack([_z(eb, bm, bs), zc]),
-            }
+            ze = _z(exemplar_features(ss, [""] * len(ss), bank), em, es)
+            return {"A raw": e, "C rubric": zc, "E exemplars": ze, "A+E": np.hstack([e, ze])}
 
-        cache = {}
-        zc_tr = _z(rubric_features(x, sx, P), mu, sd)
-        zb_tr = _z(xb, bm, bs)
-        tr = {"A raw": x, "B centred": xb, "C rubric": zc_tr, "D B+C": np.hstack([zb_tr, zc_tr])}
-        for k, f in tr.items():
-            cache[k] = fit_head(f, y, cfg.c_grid, cfg.seed, cfg.class_weight)
-        L += [
-            "",
-            f"PAIR PROBE on {pair_dimension}: label each variant gives to text A | text B (a good variant tells them apart)",
-        ]
+        L += ["", f"PAIR PROBE on {pair_dimension}: label each view gives to text A | text B"]
         for a, b in (load_yaml(pairs) or {}).get("pairs", []):
-            fe = feats([a, b])
+            f = feats([a, b])
             row = []
-            for k, h in cache.items():
-                sc = fe[k] @ np.array(h["coef"]).T + np.array(h["intercept"])
+            for k, h in state.items():
+                sc = f[k] @ np.array(h["coef"]).T + np.array(h["intercept"])
                 row.append(
-                    f"{k[0]}: {h['classes'][int(np.argmax(sc[0]))]}|{h['classes'][int(np.argmax(sc[1]))]}"
+                    f"{k}: {h['classes'][int(np.argmax(sc[0]))]}|{h['classes'][int(np.argmax(sc[1]))]}"
                 )
-            L.append("   " + "   ".join(row))
-            L.append(f"      A: {a[:100]}")
-            L.append(f"      B: {b[:100]}")
+            L += ["   " + "   ".join(row), f"      A: {a[:100]}", f"      B: {b[:100]}"]
     (out / "train" / "experiment.json").write_text(
         json.dumps({k: [float(t) for t in v] for k, v in table.items()}) + "\n"
     )

@@ -105,7 +105,7 @@ def test_experiment_runs_offline(toy, tmp_path):
     pf = tmp_path / "p.yaml"
     pf.write_text(yaml.safe_dump({"pairs": [["great lovely day", "awful broken day"]]}))
     txt = experiment.run(toy, out, HashEmbedder(), pf, "sentiment")
-    assert "A raw" in txt and "D B+C" in txt and "PAIR PROBE" in txt
+    assert "A raw" in txt and "E exemplars" in txt and "PAIR PROBE" in txt
 
 
 def test_weak_and_demoted_cells_are_left_out_of_training(toy, tmp_path):
