@@ -73,6 +73,7 @@ def run(
     mean, comps = fit_centring(x)
     xb = centre(x, mean, comps)
     cfg = pack.head
+    groups = [i["source"] for i in items]
     L, table, per_dim = [], {}, {}
     for d in pack.dimensions:
         cl = pack.label_sets[d.label_set].labels
@@ -91,7 +92,7 @@ def run(
             ("C rubric", zc),
             ("D B+C", np.hstack([zb, zc])),
         ):
-            h = fit_head(feats, y, cfg.c_grid, cfg.seed, cfg.class_weight)
+            h = fit_head(feats, y, cfg.c_grid, cfg.seed, cfg.class_weight, groups=groups)
             cv = h.get("cv_balanced_accuracy") or {}
             res[name] = max(cv.values()) if cv else float("nan")
         per_dim[d.id] = (res, dict.fromkeys(cl, 0) | {c: y.count(c) for c in set(y)})
@@ -101,7 +102,7 @@ def run(
         if d.id == pair_dimension:
             pair_state = d_state
     L.append(
-        "5-fold CV balanced accuracy on TRAINING passages (chance = 0.25 for 4 labels; higher is better)"
+        "5-fold CV balanced accuracy on TRAINING passages, whole books held out together (chance = 0.25 for 4 labels; higher is better)"
     )
     L.append(f"{'dimension':22s}" + "".join(f"{k:>12s}" for k in table))
     for d in pack.dimensions:

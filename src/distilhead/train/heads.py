@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import balanced_accuracy_score
-from sklearn.model_selection import StratifiedKFold
+from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold
 
 from .. import barlock
 from ..embed.embedders import Embedder
@@ -80,8 +80,15 @@ def embed_cached(embedder: Embedder, texts: list[str], cache: Path, tag: str) ->
 
 
 def fit_head(
-    x: np.ndarray, y: list[str], c_grid: list[float], seed: int, class_weight: str
+    x: np.ndarray,
+    y: list[str],
+    c_grid: list[float],
+    seed: int,
+    class_weight: str,
+    groups: list[str] | None = None,
 ) -> dict:
+    """`groups` (the source of each passage) keeps every source wholly in one fold, so cross-validation
+    measures generalising to an unseen book, not recognising a book it already saw."""
     classes = sorted(set(y))
     counts = {c: y.count(c) for c in classes}
     if len(classes) < 2:
@@ -94,11 +101,18 @@ def fit_head(
             "counts": counts,
         }
     k = min(5, min(counts.values()))
+    if groups and len(set(groups)) < k:
+        groups = None  # too few sources to hold whole books out
     best_c, scores = c_grid[len(c_grid) // 2], {}
     if k >= 2:
         for c in c_grid:
             fold = []
-            for tr, te in StratifiedKFold(k, shuffle=True, random_state=seed).split(x, y):
+            splitter = (
+                StratifiedGroupKFold(k, shuffle=True, random_state=seed).split(x, y, groups)
+                if groups
+                else StratifiedKFold(k, shuffle=True, random_state=seed).split(x, y)
+            )
+            for tr, te in splitter:
                 m = LogisticRegression(
                     C=c, class_weight=class_weight, max_iter=2000, random_state=seed
                 )
@@ -135,7 +149,14 @@ def train(root: Path, out: Path, embedder: Embedder, gate_override: str | None =
     heads = {}
     for d in pack.dimensions:
         y = [labels[i["id"]][d.id] for i in items]
-        heads[d.id] = fit_head(x, y, pack.head.c_grid, pack.head.seed, pack.head.class_weight)
+        heads[d.id] = fit_head(
+            x,
+            y,
+            pack.head.c_grid,
+            pack.head.seed,
+            pack.head.class_weight,
+            groups=[i["source"] for i in items],
+        )
     model = {
         "encoder": {
             "id": pack.encoder.id,
