@@ -105,7 +105,7 @@ def diagnose(root: Path, out: Path, embedder: Embedder, dimension: str, n: int =
             )
     src = np.array([i["source"] for i in tr_items])
     same = np.mean(
-        [tt[a][src == src[a]].mean() for a in range(len(src)) if (src == src[a]).sum() > 1]
+        [np.nanmean(tt[a][src == src[a]]) for a in range(len(src)) if (src == src[a]).sum() > 1]
     )
     lines.append(
         f"  mean cosine to passages of the SAME source {same:.3f} (topic/author effect to compare against the above)"
