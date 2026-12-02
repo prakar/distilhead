@@ -42,6 +42,25 @@ class LabelSet(_M):
     polarity: Polarity
 
 
+class TeacherOutput(_M):
+    """Where the teacher's JSON puts per-dimension readings. Names are pack data, not core."""
+
+    list_key: str = "items"
+    id_key: str = "id"
+    label_key: str = "label"
+    quote_key: str = "quote"
+    strength_key: str | None = None  # how strongly the teacher says the dimension is addressed
+
+
+class Demotion(_M):
+    """If a reading has label `from_label` and field `field` equals `equals`, relabel it `to_label`."""
+
+    from_label: str
+    field: str
+    equals: str
+    to_label: str
+
+
 class Teacher(_M):
     prompt_file: str
     prompt_version: str
@@ -49,6 +68,8 @@ class Teacher(_M):
     providers: list[str] = ["gemini"]
     profile: Literal["economy"] = "economy"
     cap_usd: float = 5.0
+    output: TeacherOutput = TeacherOutput()
+    demote: list[Demotion] = []
 
     @model_validator(mode="after")
     def _cap(self):
@@ -72,6 +93,10 @@ class Head(_M):
     class_weight: str = "balanced"
     seed: int
     c_grid: list[float] = Field(min_length=1)
+    min_strength: int | None = None  # train only on non-abstain readings at least this strong
+    drop_demoted: bool = (
+        False  # skip readings the pack demotes: the encoder cannot see what triggers it
+    )
 
 
 class Files(_M):
