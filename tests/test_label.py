@@ -197,3 +197,16 @@ def test_dry_run_corpus_counts_only_unlabelled_and_reads_no_heldout(toy, tmp_pat
     msg = lrun.dry_run(toy, out, (0.3, 2.5), 5.0, "gemini-2.5-flash", target="corpus")
     assert "calls: 4 " in msg and "corpus passage" in msg
     assert not (out / lrun.heldout.TOUCH_LOG).exists()
+
+
+def test_transport_errors_retry_then_stop_without_cost(toy, tmp_path, monkeypatch):
+    monkeypatch.setattr(lrun.time, "sleep", lambda s: None)
+    barlock.lock(toy)
+
+    def boom(system, user, max_out):
+        raise TimeoutError("hung")
+
+    s = lrun.run_label(
+        toy, tmp_path / "o", clear(toy, tmp_path), boom, ENV, progress=lambda m: None
+    )
+    assert s["items_done"] == 0 and s["spent_usd"] == 0

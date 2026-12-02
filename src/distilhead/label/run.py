@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import time
 from collections.abc import Callable
 from pathlib import Path
 
@@ -23,6 +24,7 @@ from ..pack.validate import load_pack, load_yaml
 USER_MARK = "=====USER====="
 PASSAGE = "<<PASSAGE>>"
 MAX_ATTEMPTS = 3
+MAX_CONSECUTIVE_FAILS = 5
 MAX_OUT_TOKENS = 4096
 EST_OUT_TOKENS = 1500  # dry-run guess, UNMEASURED
 Generate = Callable[[str, str, int], object]  # (system, user, max_out) -> Reply
@@ -173,7 +175,7 @@ def run_label(
             raise ValueError(f"run the {PILOT_ITEMS}-item pilot first ({len(done)} done)")
     else:
         todo = todo[: max(0, PILOT_ITEMS - len(done))]
-    stopped = None
+    stopped, fails = None, 0
     with open(path, "a") as fh:
         for it in todo:
             prompt = user_t.replace(PASSAGE, it["text"])
@@ -186,7 +188,13 @@ def run_label(
                 except CapExceeded as e:
                     stopped = str(e)
                     break
-                r = generate(system, msgs, MAX_OUT_TOKENS)
+                try:
+                    r = generate(system, msgs, MAX_OUT_TOKENS)
+                except Exception as e:  # noqa: BLE001 - timeout or transport error: no cost recorded, retry
+                    rec["errors"] = [f"{type(e).__name__}: {str(e)[:200]}"]
+                    progress(f"  call failed ({rec['errors'][0][:100]}), attempt {attempt + 1}")
+                    time.sleep(min(2**attempt * 2, 20))
+                    continue
                 c = cost.call_cost(price, r.tokens_in, r.tokens_out)
                 ledger.record(
                     f"{it['id']}#{attempt}",
@@ -217,7 +225,14 @@ def run_label(
                 break
             fh.write(json.dumps(rec, ensure_ascii=False, sort_keys=True) + "\n")
             fh.flush()
+            fails = 0 if rec["ok"] else fails + 1
+            if fails >= MAX_CONSECUTIVE_FAILS:
+                stopped = (
+                    f"{fails} items in a row failed; stopping (resumable). Last: {rec['errors']}"
+                )
             progress(f"{it['id']:36s} {'ok' if rec['ok'] else 'FAILED ' + str(rec['errors'])[:80]}")
+            if stopped:
+                break
     done = _done(path, (psha, model))
     spent, n_calls = ledger.spent, ledger.calls()
     mine = ledger.spent_on(i["id"] for i in items)  # this target only; the cap counts everything

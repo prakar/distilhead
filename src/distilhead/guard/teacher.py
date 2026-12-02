@@ -58,7 +58,7 @@ class GeminiClient:
         self._types = types
         self._model = model
         self._client = genai.Client(
-            api_key=api_key, http_options=types.HttpOptions(api_version="v1beta")
+            api_key=api_key, http_options=types.HttpOptions(api_version="v1beta", timeout=60_000)
         )
 
     def generate(self, system: str, user: str, max_out: int) -> Reply:
