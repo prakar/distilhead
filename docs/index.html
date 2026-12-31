@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Passage explorer: the model's reading</title>
+<meta name="claude:search" content="Interactive explorer of 611 public-domain philosophy and prose passages, each read by a language model on eight Aristotelian concepts. Filter by concept, verdict, work or period, read the quoted evidence, and mark where you disagree. Looks like a two-pane reader with a filter sidebar.">
+<style>
+:root{--bg:#faf8f4;--fg:#222;--mut:#666;--bd:#ddd6c8;--aff:#2e7d4f;--imp:#b8860b;--red:#b23a3a;--sil:#999}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 Georgia,serif;background:var(--bg);color:var(--fg)}
+header{padding:12px 18px;border-bottom:1px solid var(--bd)}h1{font-size:18px;margin:0}
+.note{font:12px sans-serif;color:var(--mut);margin-top:4px}
+main{display:grid;grid-template-columns:340px 1fr;height:calc(100vh - 110px)}
+#side{border-right:1px solid var(--bd);overflow:auto;padding:10px;font-family:sans-serif;font-size:13px}
+#view{overflow:auto;padding:16px 22px}
+label{display:block;margin:6px 0 2px;color:var(--mut);font-size:12px}select,input[type=search]{width:100%;padding:4px}
+.row{display:flex;gap:6px;align-items:center}
+#list div.it{padding:6px;border-bottom:1px solid var(--bd);cursor:pointer}#list div.it:hover,#list div.sel{background:#efe9db}
+.it small{color:var(--mut)}
+.chip{display:inline-block;font:11px sans-serif;border-radius:9px;padding:0 6px;margin-right:2px;color:#fff}
+.affirms{background:var(--aff)}.implicit{background:var(--imp)}.reduces{background:var(--red)}.silent{background:var(--sil)}
+.text{white-space:pre-wrap;background:#fff;border:1px solid var(--bd);padding:12px;max-height:38vh;overflow:auto}
+mark{background:#ffe9a8}
+.dim{border:1px solid var(--bd);background:#fff;margin:8px 0;padding:8px 10px;font-family:sans-serif;font-size:13px}
+.dim h4{margin:0 0 4px;font-size:13px}.dim q{display:block;font:italic 14px Georgia,serif;margin:4px 0}
+.dis{margin-top:6px;border-top:1px dashed var(--bd);padding-top:4px}
+button{cursor:pointer}.warn{color:#8a5a00;font:12px sans-serif}
+</style></head><body>
+<header><h1>Passage explorer</h1>
+<div class="note">Every verdict below is <b>the model's reading</b> (a cheap LLM labeller), not established fact. Use "I disagree" to mark where you think it is wrong; marks stay in this browser only (localStorage).</div></header>
+<main><div id="side">
+<label>Concept (browse by)</label><select id="fdim"></select>
+<label>Verdict (on that concept, or on any if none chosen)</label><select id="fver"><option value="">any</option><option>affirms</option><option>implicit</option><option>reduces</option><option>silent</option></select>
+<label>Author / work (source)</label><select id="fsrc"></select>
+<label>Period (author and year added by hand)</label><select id="fper"><option value="">all</option><option value="a">before 500 CE</option><option value="b">500 to 1750</option><option value="c">1750 to 1900</option><option value="d">after 1900</option></select>
+<label>Corpus group</label><select id="fstr"></select>
+<label>Search text</label><input type="search" id="fq">
+<div class="row"><input type="checkbox" id="hidesil" checked><label style="margin:0" for="hidesil">Hide passages silent on every concept</label></div>
+<div class="row"><input type="checkbox" id="onlydis"><label style="margin:0" for="onlydis">Only passages I disagreed with</label></div>
+<div class="row" style="margin-top:6px"><button id="exp">Export my marks</button><button id="clr">Clear marks</button></div>
+<p id="count"></p><div id="list"></div></div>
+<div id="view"><p>Pick a passage on the left.</p>
+<p class="note">Work title, source id and corpus group come from the corpus. Author and year were added by hand from general knowledge (not from the corpus) and may contain errors. "Corpus group" is a sampling category, not a school.</p></div></main>
+<footer style="font:12px sans-serif;color:#666;padding:6px 18px;border-top:1px solid #ddd6c8"><b>About and caveats.</b> Verdicts are one model's reading (a cheap LLM labeller), not established fact, and may be wrong. Author and year were added by hand from general knowledge, not from the corpus, and may contain errors. Passage text comes from public-domain editions listed in the corpus record; licences were taken from that record and not independently verified. Marks you make are stored only in your own browser.</footer>
+<script>
+const NAMES={essence_form:"Essence / form",substance_accident:"Substance & accident",act_potency:"Act & potency",final_cause:"Final cause (purpose)",formal_cause:"Formal cause",soul_form_of_body:"Soul as form of body",hierarchy_of_being:"Hierarchy of being",first_cause:"First cause"};
+let D,P,sel=null;const $=i=>document.getElementById(i);
+let marks=JSON.parse((()=>{try{return localStorage.getItem('marks')}catch(e){return null}})()||'{}');
+const save=()=>{try{localStorage.setItem('marks',JSON.stringify(marks))}catch(e){}};
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function init(d){D=d;P=d.passages;
+ $('fdim').innerHTML='<option value="">(all concepts)</option>'+d.dims.map(k=>`<option value="${k}">${NAMES[k]||k}</option>`).join('');
+ const srcs=[...new Set(P.map(p=>p.source))].sort();
+ $('fsrc').innerHTML='<option value="">all</option>'+srcs.map(s=>`<option value="${s}">${esc((META.works[s]||{}).author||'?')}: ${esc(P.find(p=>p.source==s).title)} (${s})</option>`).join('');
+ $('fstr').innerHTML='<option value="">all</option>'+[...new Set(P.map(p=>p.stratum))].sort().map(s=>`<option>${s}</option>`).join('');
+ for(const id of['fper','fdim','fver','fsrc','fstr','hidesil','onlydis'])$(id).onchange=render;$('fq').oninput=render;render()}
+function W(p){return(META.works||{})[p.source]||{}}
+function perOf(p){const y=W(p).year_sort;if(y==null)return'';return y<500?'a':y<1750?'b':y<1900?'c':'d'}
+function allSil(p){return Object.values(p.verdicts).every(v=>v.v=='silent')}
+function render(){const per=$('fper').value,dm=$('fdim').value,vr=$('fver').value,sr=$('fsrc').value,st=$('fstr').value,q=$('fq').value.toLowerCase();
+ const res=P.filter(p=>{if($('hidesil').checked&&allSil(p))return false;if(sr&&p.source!=sr)return false;if(per&&perOf(p)!=per)return false;if(st&&p.stratum!=st)return false;
+  if(q&&!p.text.toLowerCase().includes(q))return false;if($('onlydis').checked&&!marks[p.id])return false;
+  if(dm){const v=p.verdicts[dm].v;if(vr?v!=vr:v=='silent')return false}
+  else if(vr&&!Object.values(p.verdicts).some(x=>x.v==vr))return false;return true});
+ $('count').textContent=res.length+' of '+P.length+' passages';
+ $('list').innerHTML=res.map(p=>`<div class="it ${p.id==sel?'sel':''}" data-id="${p.id}"><b>${esc(W(p).author||p.title)}</b>, ${esc(p.title)} <small>${esc(W(p).year_text||'')} · ${p.source} · ${p.stratum}${marks[p.id]?' · ⚑':''}</small><br>${Object.entries(p.verdicts).filter(e=>e[1].v!='silent').map(e=>`<span class="chip ${e[1].v}" title="${NAMES[e[0]]}">${(NAMES[e[0]]||e[0]).split(' ')[0]}</span>`).join('')}<br><small>${esc(p.text.slice(0,90))}…</small></div>`).join('');
+ document.querySelectorAll('.it').forEach(e=>e.onclick=()=>{sel=e.dataset.id;show();render()})}
+function show(){const p=P.find(x=>x.id==sel);if(!p)return;const m=marks[p.id]||{};
+ const quotes=Object.values(p.verdicts).filter(v=>v.q).map(v=>v.q);
+ let t=esc(p.text);for(const q of quotes){const e=esc(q);if(t.includes(e))t=t.replace(e,'<mark>'+e+'</mark>')}
+ $('view').innerHTML=`<h2 style="margin:0">${esc(p.title)}</h2><div class="note"><b>${esc(W(p).author||'?')}</b>, ${esc(W(p).year_text||'?')}${W(p).approx?' (approximate)':''}${W(p).note?' · '+esc(W(p).note):''} <span class="warn">[added by hand, not from the corpus; please spot-check]</span></div><div class="note">${p.source} · group: ${p.stratum} · licence on record: ${esc(p.licence||'none recorded')} · <a href="${esc(p.url)}" target="_blank" rel="noopener">source file</a></div>
+ <div class="text">${t}</div>
+ <h3>The model's reading</h3>`+D.dims.map(k=>{const v=p.verdicts[k],dm=m[k];return `<div class="dim"><h4>${NAMES[k]||k} <span class="chip ${v.v}">${v.v}</span>${v.voice=='reported'?' <small>(author reporting another person’s view)</small>':''}</h4>
+  ${v.q?`<q>${esc(v.q)}</q><div>${esc(v.r)}</div>`:'<small>No quote: model found nothing on this concept.</small>'}
+  ${v.raw?`<div class="warn">Model first said “${v.raw}”; that was downgraded to “${v.v}” by the labelling pipeline's checks.${v.rq?' Its quote: “'+esc(v.rq)+'”':''}</div>`:''}
+  <div class="dis"><label style="display:inline"><input type="checkbox" data-k="${k}" ${dm?'checked':''}> I disagree</label> <input data-n="${k}" placeholder="my note (optional)" value="${esc(dm&&dm.note||'')}" style="width:50%"></div></div>`}).join('');
+ $('view').querySelectorAll('input[data-k]').forEach(c=>c.onchange=()=>upd(p.id,c.dataset.k));
+ $('view').querySelectorAll('input[data-n]').forEach(c=>c.oninput=()=>upd(p.id,c.dataset.n,true))}
+function upd(id,k,noteOnly){const cb=document.querySelector(`input[data-k="${k}"]`),nt=document.querySelector(`input[data-n="${k}"]`).value;
+ marks[id]=marks[id]||{};if(cb.checked||noteOnly&&nt){marks[id][k]={note:nt};if(noteOnly)cb.checked=true}else delete marks[id][k];
+ if(!Object.keys(marks[id]).length)delete marks[id];save();if(!noteOnly)render()}
+$('exp').onclick=()=>{const t=JSON.stringify(marks,null,1);let ok=false;try{navigator.clipboard.writeText(t).then(()=>{$('exp').textContent='Copied!';setTimeout(()=>$('exp').textContent='Copy my marks',1500)});ok=true}catch(e){}
+ if(!ok||true){try{const b=new Blob([t],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='my-disagreements.json';a.click()}catch(e){}}};
+let armed=0;$('clr').onclick=()=>{if(!armed){armed=1;$('clr').textContent='Click again to confirm';setTimeout(()=>{armed=0;$('clr').textContent='Clear marks'},3000);return}armed=0;$('clr').textContent='Clear marks';marks={};save();render();if(sel)show()};
+$('exp').textContent='Copy my marks';
+let META={works:{}};
+function ld(f,v){return fetch(f).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>window[v]?window[v]:new Promise(r=>{const s=document.createElement('script');s.src=f.replace('.json','.js');s.onload=()=>r(window[v]);s.onerror=()=>r(null);document.head.appendChild(s)}))}
+Promise.all([ld('meta.json','META_'),ld('data.json','DATA')]).then(([m,d])=>{if(m)META=m;init(d)});
+</script></body></html>
