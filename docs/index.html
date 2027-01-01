@@ -9,7 +9,7 @@ body{margin:0;font:17px/1.6 Georgia,serif;background:var(--bg);color:var(--fg);d
 button,select,input,label,small,.ui{font-family:system-ui,sans-serif}
 header{padding:8px 20px;border-bottom:1px solid var(--bd);display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;background:#fff}
 h1{font-size:22px;margin:0;line-height:1.2}.sub{font:14px system-ui,sans-serif;color:var(--mut)}
-.tabs{display:flex;gap:6px}.seg{margin-left:auto}
+.tabs{display:flex;gap:6px;margin-left:auto}header{position:relative;padding-right:196px}.seg{position:absolute;right:20px;top:10px}
 .tabs button{border:1px solid var(--bd);background:#fff;padding:6px 14px;font-size:15px;border-radius:4px}.tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:6px 20px;border-bottom:1px solid var(--bd);background:#f3efe6;font:14px system-ui,sans-serif}
 .bar .lg{display:inline-flex;align-items:center;gap:4px}
@@ -74,7 +74,7 @@ a{color:#1d4f91}
 #rdnav button{padding:10px 20px;font-size:16px;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:4px;min-width:84px}#rdnav button.sec{background:#fff;color:var(--acc)}#rdnav button:disabled{opacity:.35;cursor:default}
 #rdfoot{max-width:calc(68ch + 40px);margin:0 auto;padding:0 20px 24px;font:13px/1.5 system-ui,sans-serif;color:var(--mut)}
 body.rdm .tabs,body.rdm .bar,body.rdm #legdef,body.rdm #intro,body.rdm main,body.rdm footer{display:none}
-@media(max-width:800px){#rdtext{font-size:20px;line-height:1.75}#rdpage{padding:14px 16px 24px}#rd{overflow:visible}body.rdm{min-height:100vh}.seg{margin-left:auto}#rdnav button{padding:12px 18px}}
+@media(max-width:800px){.tabs{margin-left:0;flex-wrap:wrap;flex-basis:100%}.tabs{gap:4px}.tabs button{padding:6px 6px;font-size:13px}header{padding-right:20px}header>div:first-child{margin-right:170px}#rdtext{font-size:20px;line-height:1.75}#rdpage{padding:14px 16px 24px}#rd{overflow:visible}body.rdm{min-height:100vh}.seg{right:14px}#rdnav button{padding:12px 18px}}
 @media(max-width:800px){body{display:block;height:auto;font-size:17px}main{display:block}#side{border-right:0;border-bottom:1px solid var(--bd)}#ctl{max-height:none}#listwrap{max-height:55vh}#view{padding:16px 14px 30px}.text{font-size:17px;max-height:50vh}.dim{padding:10px 12px}}
 </style></head><body>
 <header><div><h1>Metaphysics Reader</h1><div class="sub" id="sub"></div></div>
@@ -141,7 +141,7 @@ function init(){P=D.passages;
  setMode();render();if(h&&h[2]&&sel&&h[1]=="analyse")show();welcome();setTop(h?h[1]:"read")}
 function setTop(t){tm=t;document.body.classList.toggle("rdm",t=="read");$("rd").hidden=t!="read";$("mRead").className=t=="read"?"on":"";$("mAn").className=t=="analyse"?"on":"";
  $("sub").textContent=t=="read"?P.length+" public-domain passages, a curated reading list":"606 public-domain passages, eight Aristotelian concepts, one model's reading to argue with";
- if(t=="read")rdShow();else{setMode();render();if(sel&&mode=="read")show();hash()}}
+ if(t=="read")rdShow();else{window.__noScroll=1;setMode();render();if(sel&&mode=="read")show();window.__noScroll=0;hash()}}
 function hash(){try{history.replaceState(null,"","#"+tm+(sel?"/"+encodeURIComponent(sel):""))}catch(e){}}
 function rdInit(){const key=p=>[W(p).year_sort==null?9999:W(p).year_sort,W(p).author||"",p.source];
  ORD=P.map((p,i)=>[p,i]).sort((a,b)=>{const x=key(a[0]),y=key(b[0]);return x[0]-y[0]||x[1].localeCompare(y[1])||x[2].localeCompare(y[2])||a[1]-b[1]}).map(e=>e[0]);
