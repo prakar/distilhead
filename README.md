@@ -64,6 +64,13 @@ These assets were first made for the ethics evaluation app Moral Compass. The ai
 
 The repo began as `distilhead`. The experiment code, the labelling and corpus pipeline and the Moral Compass pack are not on `main`. They are preserved on the tag `distilhead-pipeline-v0` (and, for the first scaffold, in history at `84cc79b`).
 
+## To extend this work for an effective in-app distilled head:
+
+The experiment code is kept under the tags `distilhead-v0` and `distilhead-pipeline-v0`, not on `main`.
+
+- To read the code: `git checkout distilhead-pipeline-v0`. Return with `git switch main`. The teacher prompt is also at `docs/teacher-prompt.txt`.
+- To re-run it: a tag holds only committed files. The teacher labels, corpus text and `heldout.yaml` were never committed. They live outside git, in `~/Backups/metaphysics-reader` on the author's Mac. After checking out the tag, copy them back (for example `out/` and `packs/mc/`) and supply a Gemini key.
+
 ## Licence
 
 Code: MIT (`LICENSE`). Verdicts, glosses, notes and metadata: CC BY 4.0 (`LICENSE-DATA.md`). Passage text: public domain in the US per the corpus record.
