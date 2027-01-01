@@ -1,0 +1,164 @@
+# Stage B sources. Ebook ids are from memory and UNVERIFIED: each fetched file must pass the title/author check or that source is skipped and reported.
+# Heavy on reductive texts because stage A had only 125 reduces cells. Licence = public-domain-us by edition date; not legal advice.
+strata:
+  reductive: 0.4
+  classical: 0.15
+  mixed: 0.15
+  modern: 0.1
+  narrow: 0.1
+  eastern: 0.1
+sources:
+- id: haeckel_riddle
+  title: Riddle of the Universe
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/14725/pg14725.txt
+  stratum: reductive
+  expect_title: Riddle of the Universe
+  expect_author: Haeckel
+- id: mill_utilitarianism
+  title: Utilitarianism
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/11224/pg11224.txt
+  stratum: reductive
+  expect_title: Utilitarianism
+  expect_author: Mill
+- id: huxley_mans_place
+  title: Place in Nature
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/2931/pg2931.txt
+  stratum: reductive
+  expect_title: Place in Nature
+  expect_author: Huxley
+- id: darwin_origin
+  title: Origin of Species
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/1228/pg1228.txt
+  stratum: reductive
+  expect_title: Origin of Species
+  expect_author: Darwin
+- id: marx_manifesto
+  title: Communist Manifesto
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/61/pg61.txt
+  stratum: reductive
+  expect_title: Communist Manifesto
+  expect_author: Marx
+- id: marx_capital
+  title: Capital
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/61339/pg61339.txt
+  stratum: reductive
+  expect_title: Capital
+  expect_author: Marx
+- id: hume_enquiry
+  title: Enquiry
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/9662/pg9662.txt
+  stratum: reductive
+  expect_title: Enquiry
+  expect_author: Hume
+- id: hume_treatise
+  title: Treatise
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/4705/pg4705.txt
+  stratum: reductive
+  expect_title: Treatise
+  expect_author: Hume
+- id: nietzsche_genealogy
+  title: Genealogy
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/52319/pg52319.txt
+  stratum: reductive
+  expect_title: Genealogy
+  expect_author: Nietzsche
+- id: smith_wealth
+  title: Wealth of Nations
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/3300/pg3300.txt
+  stratum: reductive
+  expect_title: Wealth of Nations
+  expect_author: Smith
+- id: spinoza_ethics
+  title: Ethics
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/3800/pg3800.txt
+  stratum: classical
+  expect_title: Ethics
+  expect_author: Spinoza
+- id: cicero_nature_gods
+  title: Nature of the Gods
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/14988/pg14988.txt
+  stratum: classical
+  expect_title: Nature of the Gods
+  expect_author: Cicero
+- id: descartes_discourse
+  title: Discourse
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/59/pg59.txt
+  stratum: classical
+  expect_title: Discourse
+  expect_author: Descartes
+- id: kant_groundwork
+  title: Metaphysic of Morals
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/5682/pg5682.txt
+  stratum: classical
+  expect_title: Metaphysic of Morals
+  expect_author: Kant
+- id: locke_treatises
+  title: Government
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/7370/pg7370.txt
+  stratum: classical
+  expect_title: Government
+  expect_author: Locke
+- id: rousseau_contract
+  title: Social Contract
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/46333/pg46333.txt
+  stratum: mixed
+  expect_title: Social Contract
+  expect_author: Rousseau
+- id: machiavelli_prince
+  title: Prince
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/1232/pg1232.txt
+  stratum: mixed
+  expect_title: Prince
+  expect_author: Machiavelli
+- id: paine_age_of_reason
+  title: Age of Reason
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/3743/pg3743.txt
+  stratum: mixed
+  expect_title: Age of Reason
+  expect_author: Paine
+- id: thoreau_walden
+  title: Walden
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/205/pg205.txt
+  stratum: mixed
+  expect_title: Walden
+  expect_author: Thoreau
+- id: schopenhauer_will
+  title: World as Will
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/38427/pg38427.txt
+  stratum: modern
+  expect_title: World as Will
+  expect_author: Schopenhauer
+- id: taylor_scientific_mgmt
+  title: Scientific Management
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/6435/pg6435.txt
+  stratum: narrow
+  expect_title: Scientific Management
+  expect_author: Taylor
+- id: legge_analects
+  title: Analects
+  licence: public-domain-us
+  url: https://www.gutenberg.org/cache/epub/3330/pg3330.txt
+  stratum: eastern
+  expect_title: Analects
+  expect_author: Confucius
