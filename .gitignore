@@ -8,3 +8,4 @@ out/
 .env
 *.secrets
 packs/toy/bar.lock
+.DS_Store
