@@ -10,7 +10,7 @@ These assets were first made for the ethics evaluation app Moral Compass. The ai
 
 ## What the site offers
 
-611 public-domain passages from 56 works, from Plato and Aristotle to Ford and Russell. For each passage a language model gave a verdict on eight concepts, with a verbatim quote and a one-sentence reason.
+606 public-domain passages from 55 works, from Plato and Aristotle to Ford and Dewey. For each passage a language model gave a verdict on eight concepts, with a verbatim quote and a one-sentence reason.
 
 **The eight concepts:** essence/form (what kind of thing something is), substance and accident (what persists through change), act and potency (what it could become), final cause (what it is for), formal cause (how it is organised), soul and body (one unity or a ghost in a machine), hierarchy of being (whether some beings and goods rank higher), first cause (what grounds reality and value).
 
@@ -41,7 +41,7 @@ These assets were first made for the ethics evaluation app Moral Compass. The ai
 | Path | What it is |
 |---|---|
 | `docs/index.html` | The whole app, plain HTML and JS, no build step |
-| `docs/data.json`, `data.js` | 611 passages with the model's verdicts, quotes and reasons |
+| `docs/data.json`, `data.js` | 606 passages with the model's verdicts, quotes and reasons |
 | `docs/meta.json`, `meta.js` | Author and year per work, added by hand, not from the corpus |
 | `docs/curation.json`, `curation.js` | Hand-written concept glosses, the start and argue sets, the list of untranslated passages |
 | `docs/teacher-prompt.txt` | The exact prompt the model was given (sha256 `845de4c05f3e52ae281da52d1bfb2b9c57b03669569525f5f343a6ccc61bcf34`) |
@@ -49,12 +49,14 @@ These assets were first made for the ethics evaluation app Moral Compass. The ai
 | `docs/stance-report.md` | A written guide to the labels, with worked examples and caveats |
 | `docs/DECISIONS.md` | Provider-terms and cost decisions and the experiment result |
 | `scripts/build_data.py` | Rebuilds the data files from the local labelling outputs |
+| `scripts/check_data.py` | Checks the data files are consistent; run by CI on every push |
+| `LICENSE`, `LICENSE-DATA.md` | Code licence (MIT) and data licence (CC BY 4.0) |
 
 ## Caveats
 
 - Verdicts are one model's reading, not ground truth. It under-reads: 127 of 620 labelled passages are silent on every concept.
 - Author, year, glosses and the curated picks were written by an AI assistant from general knowledge. Spot-check them.
-- Passage text is from public-domain editions listed in the corpus record; licences come from that record and were not independently verified. One source with a modern edited text (Locke, Hackett edition) was left out.
+- Passage text is from public-domain editions listed in the corpus record; licences come from that record and were not independently verified. Two sources were left out: Locke (a modern edited text) and Russell (the author died in 1970, so the work is still in copyright outside the US).
 - The sample is weighted towards a few authors, and short excerpts lose context. Three planned sources (Haeckel, Marx's Capital, Legge's Analects) failed their title check and are not in the data.
 - If you reuse the labelling approach, check your own provider's terms about using model output; see `docs/DECISIONS.md`.
 
@@ -64,4 +66,4 @@ The repo began as `distilhead`. The experiment code, the labelling and corpus pi
 
 ## Licence
 
-Code: MIT. Passage text: public domain per the corpus record.
+Code: MIT (`LICENSE`). Verdicts, glosses, notes and metadata: CC BY 4.0 (`LICENSE-DATA.md`). Passage text: public domain in the US per the corpus record.

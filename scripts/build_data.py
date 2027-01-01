@@ -1,7 +1,7 @@
 """Rebuild docs/data.json and docs/data.js from local labelling outputs.
 
 Usage: python3 scripts/build_data.py <dir with corpus_stage_a.yaml, corpus/corpus.yaml, label/corpus_labels.jsonl> <docs dir>
-Needs PyYAML. Excludes locke_treatises (modern edited text, licence doubtful).
+Needs PyYAML. Excludes locke_treatises (modern edited text) and russell_mysticism_logic (author died 1970, still in copyright outside the US).
 meta.json and curation.json are hand-written and are not touched.
 """
 import json,yaml,sys
@@ -11,7 +11,7 @@ a=yaml.safe_load(open(U+'corpus_stage_a.yaml')); c=yaml.safe_load(open(U+'corpus
 src={s['id']:s for s in a['sources']+c['sources']}
 txt={i['id']:i for i in a['items']+c['items']}
 dims=['essence_form','substance_accident','act_potency','final_cause','formal_cause','soul_form_of_body','hierarchy_of_being','first_cause']
-EXCLUDE={'locke_treatises'}
+EXCLUDE={'locke_treatises','russell_mysticism_logic'}
 out=[]
 for l in map(json.loads,open(U+'label/corpus_labels.jsonl')):
     it=txt[l['item']]; s=src[it['source']]; v={}
