@@ -8,7 +8,7 @@
 body{margin:0;font:17px/1.6 Georgia,serif;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;height:100vh}
 button,select,input,label,small,.ui{font-family:system-ui,sans-serif}
 header{padding:8px 20px;border-bottom:1px solid var(--bd);display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;background:#fff}
-h1{font-size:22px;margin:0;line-height:1.2}.sub{font:14px system-ui,sans-serif;color:var(--mut)}
+h1{font-size:22px;margin:0;line-height:1.2}h1 a{color:inherit;text-decoration:none}h1 a:hover{text-decoration:underline}.sub{font:14px system-ui,sans-serif;color:var(--mut)}
 .tabs{display:flex;gap:6px;margin-left:auto}header{position:relative;padding-right:196px}.seg{position:absolute;right:20px;top:10px}
 .tabs button{border:1px solid var(--bd);background:#fff;padding:6px 14px;font-size:15px;border-radius:4px}.tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:6px 20px;border-bottom:1px solid var(--bd);background:#f3efe6;font:14px system-ui,sans-serif}
@@ -67,7 +67,7 @@ a{color:#1d4f91}
 #rd{flex:1;min-height:0;overflow:auto;background:var(--bg)}#rd[hidden]{display:none}
 #rdctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:10px 16px;font:14px system-ui,sans-serif;color:var(--mut)}
 #rdctl select{width:auto;max-width:min(260px,44vw)}#rdctl label{display:inline-flex;align-items:center;gap:6px;margin:0}
-#rdpage{max-width:calc(68ch + 40px);margin:0 auto;padding:18px 20px 28px}
+#rdwelcome{max-width:calc(68ch + 40px);margin:0 auto;padding:28px 20px 10px;font:19px/1.7 Georgia,serif}#rdwelcome h2{font-size:30px;margin:0 0 14px}#rdwelcome button{padding:10px 20px;font-size:16px;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:4px;margin:4px 8px 4px 0}#rdwelcome button.sec{background:#fff;color:var(--acc)}.wnote{font:13px system-ui,sans-serif;color:var(--mut)}#rdpage{max-width:calc(68ch + 40px);margin:0 auto;padding:18px 20px 28px}
 #rdtext{font:22px/1.8 Georgia,serif;color:#1a1a1a;hyphens:auto;overflow-wrap:break-word}#rdtext em{font-style:italic}
 #rdsrc{margin-top:22px;padding-top:10px;border-top:1px solid var(--bd);font:14px/1.5 system-ui,sans-serif;color:var(--mut)}
 #rdnav{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:22px;font:14px system-ui,sans-serif;color:var(--mut)}
@@ -77,11 +77,18 @@ body.rdm .tabs,body.rdm .bar,body.rdm #legdef,body.rdm #intro,body.rdm main,body
 @media(max-width:800px){.tabs{margin-left:0;flex-wrap:wrap;flex-basis:100%}.tabs{gap:4px}.tabs button{padding:6px 6px;font-size:13px}header{padding-right:20px}header>div:first-child{margin-right:170px}#rdtext{font-size:20px;line-height:1.75}#rdpage{padding:14px 16px 24px}#rd{overflow:visible}body.rdm{min-height:100vh}.seg{right:14px}#rdnav button{padding:12px 18px}}
 @media(max-width:800px){body{display:block;height:auto;font-size:17px}main{display:block}#side{border-right:0;border-bottom:1px solid var(--bd)}#ctl{max-height:none}#listwrap{max-height:55vh}#view{padding:16px 14px 30px}.text{font-size:17px;max-height:50vh}.dim{padding:10px 12px}}
 </style></head><body>
-<header><div><h1>Metaphysics Reader</h1><div class="sub" id="sub"></div></div>
+<header><div><h1><a href="./" id="home">Metaphysics Reader</a></h1><div class="sub" id="sub"></div></div>
 <div class="seg"><button id="mRead" class="on">Read</button><button id="mAn">Analyse</button></div><div class="tabs"><button id="tRead" class="on">Passages</button> <button id="tCmp">Compare a concept</button> <button id="tHelp">How to read this</button></div></header>
 <div class="bar"><div class="row ui" style="align-items:center"><input type="checkbox" id="guessmode" checked style="margin:0"><label for="guessmode" style="margin:0"><b>Guess first</b> (hide the model's verdict until you choose)</label></div><div id="legend"></div></div><div id="legdef" hidden></div>
 <div id="intro" hidden></div>
-<div id="rd" hidden><div id="rdctl"><label>Author <select id="rAu"></select></label><label>Work <select id="rWk"></select></label><label>Period <select id="rPe"><option value="">all</option><option value="a">before 500 CE</option><option value="b">500 to 1750</option><option value="c">1750 to 1900</option><option value="d">after 1900</option></select></label><label><input type="checkbox" id="rUn"> include <span id="rUnN"></span> untranslated</label></div>
+<div id="rd" hidden><div id="rdctl"><label>Author <select id="rAu"></select></label><label>Work <select id="rWk"></select></label><label>Period <select id="rPe"><option value="">Choose…</option><option value="a">before 500 CE</option><option value="b">500 to 1750</option><option value="c">1750 to 1900</option><option value="d">after 1900</option></select></label><label><input type="checkbox" id="rStay"> stay within this author</label><label><input type="checkbox" id="rUn"> include <span id="rUnN"></span> untranslated</label></div>
+<div id="rdwelcome" hidden><h2>Welcome to Metaphysics Reader</h2>
+<p>This is a collection of 606 public-domain passages, drawn from classics of philosophy, science, religion and ordinary human writing. They were first gathered while building <b>Moral Compass</b>, an app for mapping ethical outlooks. Here they stand on their own, as a quiet reader.</p>
+<p>There is no course and no test. Read a passage, sit with it, and notice where you agree, where you bristle, and what it assumes about what things are and what they are for. The authors are not all on the same side, or even on the same subject.</p>
+<p>This is for the curious: anyone who wants to think a little harder about how they see the world, and to test that view against people who saw it differently. Go slowly. Skip freely. One passage is plenty for a sitting.</p>
+<p>Begin with the first passage, take a random one, or pick an author, work or period above. Use the arrow keys to move on. If you would like to see how a language model read each passage against eight Aristotelian concepts, and argue with it, switch to <b>Analyse</b> at the top right.</p>
+<p><button id="wBegin">Begin reading</button> <button id="wRand" class="sec">Random passage</button></p>
+<p class="wnote">Written by hand (by an AI assistant), not part of the corpus. Nine French and Greek passages are set aside by default.</p></div>
 <div id="rdpage"><div id="rdtext" lang="en"></div><div id="rdsrc"></div><div id="rdnav"><button id="rBack" class="sec">&larr; Back</button><span id="rCount"></span><button id="rRand" class="sec">Random</button><button id="rNext">Next &rarr;</button></div></div>
 <div id="rdfoot">Author and year were added by hand (by an AI assistant) and may be wrong. <a href="https://github.com/prakar/metaphysics-reader" target="_blank" rel="noopener">Source and history</a>. Keys: left and right arrows.</div></div>
 <main><div id="side"><div id="ctl">
@@ -136,36 +143,46 @@ function init(){P=D.passages;
  $("tRead").onclick=()=>{mode="read";setMode()};$("tCmp").onclick=()=>{mode="cmp";setMode();cmp()};
  $("tHelp").onclick=()=>{$("intro").hidden=!$("intro").hidden;buildIntro()};
  buildIntro();if(!lsget("seenIntro",false)){$("intro").hidden=false;lsset("seenIntro",true)}
- $("mRead").onclick=()=>setTop("read");window.addEventListener("hashchange",()=>{const h=location.hash.match(/^#(read|analyse)\/(.+)$/);if(!h)return;const id=decodeURIComponent(h[2]);if(P.some(p=>p.id==id)&&(id!=sel||h[1]!=tm)){sel=id;setTop(h[1])}});$("mAn").onclick=()=>setTop("analyse");rdInit();
+ $("mRead").onclick=()=>setTop("read");window.addEventListener("hashchange",()=>{const h=location.hash.match(/^#(read|analyse)\/(.+)$/);if(!h){if(!location.hash&&sel){sel=null;setTop("read")}return}const id=decodeURIComponent(h[2]);if(P.some(p=>p.id==id)&&(id!=sel||h[1]!=tm)){sel=id;setTop(h[1])}});$("mAn").onclick=()=>setTop("analyse");rdInit();
  const h=location.hash.match(/^#(read|analyse)(?:\/(.+))?$/);if(h&&h[2]&&P.some(p=>p.id==decodeURIComponent(h[2])))sel=decodeURIComponent(h[2]);
  setMode();render();if(h&&h[2]&&sel&&h[1]=="analyse")show();welcome();setTop(h?h[1]:"read")}
 function setTop(t){tm=t;document.body.classList.toggle("rdm",t=="read");$("rd").hidden=t!="read";$("mRead").className=t=="read"?"on":"";$("mAn").className=t=="analyse"?"on":"";
  $("sub").textContent=t=="read"?P.length+" public-domain passages, a curated reading list":"606 public-domain passages, eight Aristotelian concepts, one model's reading to argue with";
  if(t=="read")rdShow();else{window.__noScroll=1;setMode();render();if(sel&&mode=="read")show();window.__noScroll=0;hash()}}
-function hash(){try{history.replaceState(null,"","#"+tm+(sel?"/"+encodeURIComponent(sel):""))}catch(e){}}
+function hash(){try{history.replaceState(null,"",sel?"#"+tm+"/"+encodeURIComponent(sel):(tm=="analyse"?"#analyse":location.pathname+location.search))}catch(e){}}
 function rdInit(){const key=p=>[W(p).year_sort==null?9999:W(p).year_sort,W(p).author||"",p.source];
  ORD=P.map((p,i)=>[p,i]).sort((a,b)=>{const x=key(a[0]),y=key(b[0]);return x[0]-y[0]||x[1].localeCompare(y[1])||x[2].localeCompare(y[2])||a[1]-b[1]}).map(e=>e[0]);
- const au=[...new Set(P.map(p=>W(p).author||"?"))].sort((a,b)=>a.localeCompare(b));
- $("rAu").innerHTML='<option value="">all</option>'+au.map(a=>`<option>${esc(a)}</option>`).join("");
- $("rUnN").textContent=CUR.untranslated.length;rdWorks();
- $("rAu").onchange=()=>{rdWorks();rdShow(true)};for(const i of["rWk","rPe","rUn"])$(i).onchange=()=>rdShow(true);
- $("rBack").onclick=()=>rdStep(-1);$("rNext").onclick=()=>rdStep(1);
- $("rRand").onclick=()=>{const s=rdSeq();if(s.length){sel=s[Math.floor(Math.random()*s.length)].id;rdShow()}};
- document.addEventListener("keydown",e=>{if(tm!="read"||e.altKey||e.ctrlKey||e.metaKey)return;const t=(e.target.tagName||"").toLowerCase();if(t=="input"||t=="textarea"||t=="select")return;
+ $("rUnN").textContent=CUR.untranslated.length;
+ const go=f=>{const p=rdVis().find(f);if(p){sel=p.id;rdShow()}};
+ $("rAu").onchange=()=>{const v=$("rAu").value;if(v)go(p=>au(p)==v);else rdShow()};
+ $("rWk").onchange=()=>{const v=$("rWk").value;if(v)go(p=>p.source==v);else rdShow()};
+ $("rPe").onchange=()=>{const v=$("rPe").value;if(v)go(p=>perOf(p)==v);else rdShow()};
+ $("rStay").onchange=rdShow;
+ $("rUn").onchange=()=>{const c=sel&&P.find(x=>x.id==sel);if(c&&isUnt(c)&&!$("rUn").checked){const n=rdVis().find(x=>au(x)==au(c));sel=n?n.id:null}rdShow()};
+ $("rBack").onclick=()=>rdStep(-1);$("rNext").onclick=()=>rdStep(1);$("rRand").onclick=rdRand;
+ $("wBegin").onclick=()=>{const v=rdVis();if(v.length){sel=v[0].id;rdShow()}};$("wRand").onclick=rdRand;
+ $("home").onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();sel=null;set="";mode="read";$("rUn").checked=false;$("rStay").checked=false;setTop("read")};
+ document.addEventListener("keydown",e=>{if(tm!="read"||!sel||e.altKey||e.ctrlKey||e.metaKey)return;const t=(e.target.tagName||"").toLowerCase();if(t=="input"||t=="textarea"||t=="select")return;
   if(e.key=="ArrowRight"){e.preventDefault();rdStep(1)}else if(e.key=="ArrowLeft"){e.preventDefault();rdStep(-1)}})}
-function rdWorks(){const a=$("rAu").value,ws=[...new Set(P.filter(p=>!a||(W(p).author||"?")==a).map(p=>p.source))];
- $("rWk").innerHTML='<option value="">all</option>'+ws.map(s=>`<option value="${s}">${esc(P.find(p=>p.source==s).title)}</option>`).join("")}
-function rdSeq(){const a=$("rAu").value,w=$("rWk").value,pe=$("rPe").value,u=$("rUn").checked;
- return ORD.filter(p=>(!a||(W(p).author||"?")==a)&&(!w||p.source==w)&&(!pe||perOf(p)==pe)&&(u||!isUnt(p)))}
-function rdStep(d){const s=rdSeq(),i=s.findIndex(p=>p.id==sel),j=i+d;if(j>=0&&j<s.length){sel=s[j].id;rdShow()}}
+function au(p){return W(p).author||"?"}
+function rdVis(){const u=$("rUn").checked;return ORD.filter(p=>u||!isUnt(p))}
+function rdSeq(){const c=sel&&$("rStay").checked&&P.find(x=>x.id==sel);return c?rdVis().filter(p=>au(p)==au(c)):rdVis()}
+function rdStep(d){const s=rdSeq(),i=s.findIndex(p=>p.id==sel),j=i+d;if(i>=0&&j>=0&&j<s.length){sel=s[j].id;rdShow()}}
+function rdRand(){const s=rdSeq();if(s.length){sel=s[Math.floor(Math.random()*s.length)].id;rdShow()}}
 function rdItal(t){return esc(t).replace(/(^|[^\w])_([^_\n]+?)_(?![\w])/g,"$1<em>$2</em>")}
-function rdShow(fresh){let s=rdSeq(),i=s.findIndex(p=>p.id==sel);
- if(sel&&i<0&&!fresh){const p=P.find(x=>x.id==sel);if(p){$("rAu").value="";rdWorks();$("rWk").value="";$("rPe").value="";if(isUnt(p))$("rUn").checked=true;s=rdSeq();i=s.findIndex(x=>x.id==sel)}}
- if(i<0){if(!s.length){$("rdtext").textContent="No passages match these filters.";$("rdsrc").textContent="";$("rCount").textContent="0 of "+P.length;$("rBack").disabled=$("rNext").disabled=true;return}
-  i=0;sel=s[0].id}
- const p=s[i],w=W(p);$("rdtext").innerHTML=rdItal(p.text);
+function rdSel(p){const v=rdVis(),aus=[...new Set(v.map(au))].sort((a,b)=>a.localeCompare(b)),A=p?au(p):"";
+ const ws=[...new Set(v.filter(x=>!p||au(x)==A).map(x=>x.source))];
+ const o=(val,txt,on)=>`<option value="${esc(val)}"${on?" selected":""}>${esc(txt)}</option>`;
+ $("rAu").innerHTML=o("","Choose\u2026",!p)+aus.map(a=>o(a,a,a==A)).join("");
+ $("rWk").innerHTML=o("","Choose\u2026",!p)+ws.map(w=>{const x=v.find(y=>y.source==w);return o(w,(p?"":au(x)+": ")+x.title,p&&w==p.source)}).join("");
+ $("rPe").value=p?perOf(p):""}
+function rdShow(){const c=sel&&P.find(x=>x.id==sel);if(!c)sel=null;
+ if(c&&isUnt(c)&&!$("rUn").checked)$("rUn").checked=true;
+ const p=sel?c:null;rdSel(p);$("rdwelcome").hidden=!!p;$("rdpage").hidden=!p;$("rdfoot").hidden=!p;
+ if(!p){$("rStay").disabled=true;$("rd").scrollTop=0;hash();return}
+ $("rStay").disabled=false;const s=rdSeq(),i=s.findIndex(x=>x.id==sel),w=W(p);$("rdtext").innerHTML=rdItal(p.text);
  $("rdsrc").innerHTML=`<b>${esc(w.author||"?")}</b>${p.title&&p.title!=w.author?", <i>"+esc(p.title)+"</i>":""}${w.year_text?" ("+esc(w.year_text)+(w.approx?", approx.":"")+")":""} &middot; ${esc(p.licence||"licence not recorded")} &middot; <a href="${esc(p.url)}" target="_blank" rel="noopener">source file</a>${isUnt(p)?" &middot; untranslated (French or Greek)":""}`;
- $("rCount").textContent=(i+1)+" of "+s.length;$("rBack").disabled=i==0;$("rNext").disabled=i==s.length-1;$("rd").scrollTop=0;if(window.innerWidth<=800)window.scrollTo(0,0);hash()}
+ $("rCount").textContent=(i+1)+" of "+s.length;$("rBack").disabled=i<=0;$("rNext").disabled=i==s.length-1;$("rd").scrollTop=0;if(window.innerWidth<=800)window.scrollTo(0,0);hash()}
 function setMode(){$("tRead").className=mode=="read"?"on":"";$("tCmp").className=mode=="cmp"?"on":"";if(mode=="read"){if(sel)show();else welcome()}else cmp()}
 function welcome(){$("view").innerHTML='<div class="welcome"><h2>Where to begin</h2><p>A language model gave each passage a verdict on eight Aristotelian concepts. Your job is to read, decide, and argue with it.</p><div class="wcards"><div class="wc"><b>Start here</b>Ten passages picked to teach the eight concepts.<br><button id="wStart">Open the ten</button></div><div class="wc"><b>Argue with the model</b>Four readings you may well dispute.<br><button id="wArgue">Open the four</button></div><div class="wc"><b>Worked example</b>See how one verdict is read and challenged.<br><button id="wHelp">How to read this</button></div></div><p class="note">With "Guess first" on, you choose a verdict before the model\'s appears.</p></div>';
  $("wStart").onclick=()=>$("bStart").click();$("wArgue").onclick=()=>$("bArgue").click();$("wHelp").onclick=()=>$("tHelp").click()}
