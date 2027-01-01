@@ -3,64 +3,88 @@
 <title>Metaphysics Reader: argue with the model</title>
 <meta name="claude:search" content="Interactive reader for learning Aristotelian metaphysics from 606 public-domain passages. A language model rated each passage on eight concepts such as final cause and essence; you guess first, then compare, compare concepts across authors, and mark where you disagree. Looks like a two-pane reader with a filter sidebar, a legend and a guided start set.">
 <style>
-:root{--bg:#faf8f4;--fg:#222;--mut:#5c5c5c;--bd:#ddd6c8;--aff:#2e7d4f;--imp:#9a6b00;--red:#b23a3a;--sil:#777;--card:#fff}
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 Georgia,serif;background:var(--bg);color:var(--fg)}
+:root{--bg:#faf8f4;--fg:#1f1f1f;--mut:#4d4d4d;--bd:#d6cdb9;--aff:#1f6b41;--imp:#8a5d00;--red:#a83232;--sil:#626262;--card:#fff;--acc:#2b3a55}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.6 Georgia,serif;background:var(--bg);color:var(--fg);display:flex;flex-direction:column;height:100vh}
 button,select,input,label,small,.ui{font-family:system-ui,sans-serif}
-header{padding:10px 18px;border-bottom:1px solid var(--bd);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
-h1{font-size:19px;margin:0}.sub{font:12px system-ui,sans-serif;color:var(--mut)}
-.tabs button{border:1px solid var(--bd);background:#fff;padding:4px 12px;cursor:pointer;font-size:13px}.tabs button.on{background:#222;color:#fff}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:6px 18px;border-bottom:1px solid var(--bd);font:12px system-ui,sans-serif;background:#f3efe6}
-.legend span.lg b{margin-right:4px}
-#intro{padding:10px 18px;border-bottom:1px solid var(--bd);background:#fffdf6;font-size:14px;max-width:none}
-#intro .ex{background:#fff;border:1px solid var(--bd);padding:8px 10px;margin:6px 0}
-main{display:grid;grid-template-columns:340px 1fr;height:calc(100vh - 150px);min-height:420px}
-#side{border-right:1px solid var(--bd);overflow:auto;padding:10px;font-size:13px}
-#view{overflow:auto;padding:16px 22px}
-label{display:block;margin:6px 0 2px;color:var(--mut);font-size:12px}select,input[type=search]{width:100%;padding:4px}
-.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.row label{margin:0;flex:1;min-width:0}.row input[type=checkbox]{flex:none;width:auto}
-#list div.it{padding:6px;border-bottom:1px solid var(--bd);cursor:pointer}#list div.it:hover,#list div.sel{background:#efe9db}
-.it small{color:var(--mut)}
-.chip{display:inline-block;font:11px system-ui,sans-serif;border-radius:9px;padding:0 7px;margin:1px 2px 1px 0;color:#fff;white-space:nowrap}
+header{padding:8px 20px;border-bottom:1px solid var(--bd);display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;background:#fff}
+h1{font-size:22px;margin:0;line-height:1.2}.sub{font:14px system-ui,sans-serif;color:var(--mut)}
+.tabs{display:flex;gap:6px;margin-left:auto}
+.tabs button{border:1px solid var(--bd);background:#fff;padding:6px 14px;font-size:15px;border-radius:4px}.tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:6px 20px;border-bottom:1px solid var(--bd);background:#f3efe6;font:14px system-ui,sans-serif}
+.bar .lg{display:inline-flex;align-items:center;gap:4px}
+.bar button.lk{border:0;background:none;color:var(--acc);text-decoration:underline;font-size:14px;padding:0}
+#legend{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+#legdef{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 18px;padding:8px 20px;border-bottom:1px solid var(--bd);background:#f3efe6;font:14px/1.45 system-ui,sans-serif}
+#intro{padding:12px 20px;border-bottom:1px solid var(--bd);background:#fffdf6;font-size:16px;max-height:45vh;overflow:auto}
+#intro .ex{background:#fff;border:1px solid var(--bd);padding:10px 12px;margin:8px 0}
+main{display:grid;grid-template-columns:380px 1fr;flex:1;min-height:0}
+#side{border-right:1px solid var(--bd);display:flex;flex-direction:column;min-height:0;font-size:15px;background:#fff}
+#ctl{padding:10px 14px;border-bottom:1px solid var(--bd);overflow:auto;max-height:45%;flex:none}
+#listwrap{flex:1;overflow:auto;min-height:0}
+#view{overflow:auto;padding:22px 32px 40px;max-width:980px}
+label{display:block;margin:8px 0 3px;color:var(--mut);font-size:14px}
+select,input[type=search]{width:100%;padding:6px;font-size:15px;border:1px solid #9a927f;border-radius:4px;background:#fff}
+button{cursor:pointer;font-size:14px}
+.sets{display:flex;gap:6px;flex-wrap:wrap}
+.sets button{padding:7px 12px;font-size:15px;border:1px solid var(--bd);background:#fff;border-radius:4px}
+.sets button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+details.more{margin-top:8px}details.more summary{cursor:pointer;font:600 14px system-ui,sans-serif;color:var(--acc);padding:4px 0}
+.row{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}.row label{margin:3px 0;flex:1;min-width:0;color:var(--fg)}.row input[type=checkbox]{flex:none;width:auto;margin-top:6px}
+#count{margin:0;padding:8px 14px;font-size:14px;color:var(--mut);background:#f3efe6;border-bottom:1px solid var(--bd);position:sticky;top:0}
+#list div.it{padding:10px 14px;border-bottom:1px solid var(--bd);cursor:pointer;border-left:4px solid transparent;font-size:15px;line-height:1.4}
+#list div.it:hover{background:#f5f0e4}#list div.sel{background:#ece4d0;border-left-color:var(--acc)}
+.it .t{font-size:16px}.it .m{display:block;color:var(--mut);font:13.5px system-ui,sans-serif;margin-top:2px}
+.it .x{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#333;font-size:14px;margin-top:3px}
+.it small{color:var(--mut);font-size:13.5px}
+.chip{display:inline-block;font:600 12.5px system-ui,sans-serif;border-radius:10px;padding:1px 8px;margin:2px 3px 2px 0;color:#fff;white-space:nowrap}
 .affirms{background:var(--aff)}.implicit{background:var(--imp)}.reduces{background:var(--red)}.silent{background:var(--sil)}
-.text{white-space:pre-wrap;background:var(--card);border:1px solid var(--bd);padding:12px;max-height:38vh;overflow:auto}
-mark{background:#ffe9a8}
-.dim{border:1px solid var(--bd);background:var(--card);margin:8px 0;padding:8px 10px;font:13px system-ui,sans-serif}
-.dim h4{margin:0 0 2px;font-size:13px}.gloss{color:var(--mut);font-size:12px;margin-bottom:4px}
-.dim q{display:block;font:italic 14px Georgia,serif;margin:4px 0}
-.dis{margin-top:6px;border-top:1px dashed var(--bd);padding-top:4px}
-.guess button{margin-right:4px;padding:3px 9px;border:1px solid var(--bd);background:#fff;cursor:pointer;border-radius:4px;font-size:12px}
+.text{white-space:pre-wrap;background:var(--card);border:1px solid var(--bd);padding:16px 20px;max-height:42vh;overflow:auto;font-size:18px;line-height:1.7}
+mark{background:#ffe08a}
+#view h2{font-size:26px;line-height:1.25;margin:0 0 4px}
+#view h3{font-size:20px;margin:22px 0 6px}
+.dim{border:1px solid var(--bd);border-left:5px solid #b9ae94;background:var(--card);margin:12px 0;padding:12px 16px;font:15.5px/1.55 system-ui,sans-serif}
+.dim h4{margin:0 0 2px;font:600 18px Georgia,serif}.gloss{color:var(--mut);font-size:14px;margin-bottom:6px}
+.dim q{display:block;font:italic 17px/1.55 Georgia,serif;margin:8px 0;padding-left:12px;border-left:3px solid var(--bd);quotes:none}
+.dis{margin-top:10px;border-top:1px dashed var(--bd);padding-top:8px}
+.guess button{margin:4px 6px 0 0;padding:7px 14px;border:1px solid #9a927f;background:#fff;border-radius:4px;font-size:15px}
 .guess button:hover{background:#efe9db}
-.note{font:12px system-ui,sans-serif;color:var(--mut)}
-.warn{color:#8a5a00;font:12px system-ui,sans-serif}
-.argue{margin-top:6px;border-left:4px solid var(--red);background:#fbefef;padding:5px 8px}
-.start{margin-top:6px;border-left:4px solid var(--aff);background:#eef7f1;padding:5px 8px}
+.note{font:14px/1.5 system-ui,sans-serif;color:var(--mut)}
+.warn{color:#7a4f00;font:14px/1.5 system-ui,sans-serif}
+.argue{margin-top:8px;border-left:4px solid var(--red);background:#fbefef;padding:8px 12px}
+.start{margin-top:8px;border-left:4px solid var(--aff);background:#eef7f1;padding:8px 12px}
 .match{font-weight:bold}
-.cmp{border:1px solid var(--bd);background:#fff;margin:8px 0;padding:8px 10px;font:13px system-ui,sans-serif}
-.cmp summary{cursor:pointer}.cmp q{display:block;font:italic 14px Georgia,serif;margin:6px 0 2px}
-button{cursor:pointer}
-footer{font:12px system-ui,sans-serif;color:var(--mut);padding:6px 18px;border-top:1px solid var(--bd)}
-@media(max-width:800px){.legend{font-size:11px}main{display:block;height:auto}#side{border-right:0;border-bottom:1px solid var(--bd);max-height:50vh}}
+.cmp{border:1px solid var(--bd);background:#fff;margin:10px 0;padding:10px 14px;font:15.5px/1.55 system-ui,sans-serif}
+.cmp summary{cursor:pointer}.cmp q{display:block;font:italic 17px Georgia,serif;margin:8px 0 2px;quotes:none}
+.welcome{max-width:720px}.welcome h2{font-size:28px}
+.wcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0}
+.wc{border:1px solid var(--bd);background:#fff;padding:14px 16px;font:15.5px/1.5 system-ui,sans-serif}
+.wc b{display:block;font:600 18px Georgia,serif;margin-bottom:4px}.wc button{margin-top:8px;padding:8px 14px;font-size:15px;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:4px}
+footer{font:13.5px/1.5 system-ui,sans-serif;color:var(--mut);padding:5px 20px;border-top:1px solid var(--bd);background:#f3efe6}
+footer summary{cursor:pointer}footer p{margin:6px 0 4px;max-width:900px}
+a{color:#1d4f91}
+@media(max-width:800px){body{display:block;height:auto;font-size:17px}.tabs{margin-left:0}main{display:block}#side{border-right:0;border-bottom:1px solid var(--bd)}#ctl{max-height:none}#listwrap{max-height:55vh}#view{padding:16px 14px 30px}.text{font-size:17px;max-height:50vh}.dim{padding:10px 12px}}
 </style></head><body>
 <header><div><h1>Metaphysics Reader</h1><div class="sub">606 public-domain passages, eight Aristotelian concepts, one model's reading to argue with</div></div>
-<div class="tabs"><button id="tRead" class="on">Reader</button> <button id="tCmp">Compare a concept</button> <button id="tHelp">How to read this</button></div>
-<div class="row ui"><input type="checkbox" id="guessmode" checked><label for="guessmode" style="color:inherit">Guess first (hide the model's verdict until you choose)</label></div></header>
-<div class="legend" id="legend"></div>
+<div class="tabs"><button id="tRead" class="on">Reader</button> <button id="tCmp">Compare a concept</button> <button id="tHelp">How to read this</button></div></header>
+<div class="bar"><div class="row ui" style="align-items:center"><input type="checkbox" id="guessmode" checked style="margin:0"><label for="guessmode" style="margin:0"><b>Guess first</b> (hide the model's verdict until you choose)</label></div><div id="legend"></div></div><div id="legdef" hidden></div>
 <div id="intro" hidden></div>
-<main><div id="side">
-<div class="row"><button id="bStart">Start here (10)</button><button id="bArgue">Argue with the model (4)</button><button id="bAll">All</button></div>
-<label>Concept (browse by)</label><select id="fdim"></select>
-<label>Verdict (on that concept, or on any if none chosen)</label><select id="fver"><option value="">any</option><option>affirms</option><option>implicit</option><option>reduces</option><option>silent</option></select>
-<label>Author / work (source)</label><select id="fsrc"></select>
+<main><div id="side"><div id="ctl">
+<div class="sets"><button id="bStart" class="pri">Start here (10)</button><button id="bArgue">Argue with the model (4)</button><button id="bAll">All</button></div>
+<label>Concept</label><select id="fdim"></select>
+<label>Verdict</label><select id="fver"><option value="">any</option><option>affirms</option><option>implicit</option><option>reduces</option><option>silent</option></select>
+<label>Search text</label><input type="search" id="fq">
+<details class="more"><summary>More filters</summary>
+<label>Author / work</label><select id="fsrc"></select>
 <label>Period (years added by hand)</label><select id="fper"><option value="">all</option><option value="a">before 500 CE</option><option value="b">500 to 1750</option><option value="c">1750 to 1900</option><option value="d">after 1900</option></select>
 <label>Corpus group</label><select id="fstr"></select>
-<label>Search text</label><input type="search" id="fq">
 <div class="row" style="margin-top:6px"><input type="checkbox" id="hidesil" checked><label for="hidesil">Hide passages silent on every concept</label></div>
 <div class="row"><input type="checkbox" id="showunt"><label for="showunt" id="luntr">Show untranslated passages</label></div>
 <div class="row"><input type="checkbox" id="onlydis"><label for="onlydis">Only passages I disagreed with</label></div>
-<div class="row" style="margin-top:6px"><button id="exp">Copy my marks</button><button id="clr">Clear marks</button></div>
-<p id="count" class="ui"></p><div id="list"></div></div>
+<div class="sets" style="margin-top:8px"><button id="exp">Copy my marks</button><button id="clr">Clear marks</button></div></details>
+</div><p id="count" class="ui"></p><div id="listwrap"><div id="list"></div></div></div>
 <div id="view"></div></main>
-<footer><b>About and caveats.</b> Verdicts are one model's reading (a cheap LLM labeller), not established fact, and may be wrong. Author, year, concept glosses, the start set and the argue-with-the-model notes were written by hand (by an AI assistant) from general knowledge, not taken from the corpus, and may contain errors. Passage text comes from public-domain editions named in the corpus record; licences were taken from that record, not independently verified. Your guesses and marks stay in your own browser. The exact prompt the model was given is in <a href="https://github.com/prakar/metaphysics-reader/blob/main/docs/teacher-prompt.txt" target="_blank" rel="noopener">docs/teacher-prompt.txt</a>. <a href="https://github.com/prakar/metaphysics-reader" target="_blank" rel="noopener">Source and history</a>.</footer>
+<footer><details><summary><b>About and caveats</b>: verdicts are one model's reading and may be wrong. Click for details.</summary><p>Verdicts are one model's reading (a cheap LLM labeller), not established fact, and may be wrong. Author, year, concept glosses, the start set and the argue-with-the-model notes were written by hand (by an AI assistant) from general knowledge, not taken from the corpus, and may contain errors. Passage text comes from public-domain editions named in the corpus record; licences were taken from that record, not independently verified. Your guesses and marks stay in your own browser. The exact prompt the model was given is in <a href="https://github.com/prakar/metaphysics-reader/blob/main/docs/teacher-prompt.txt" target="_blank" rel="noopener">docs/teacher-prompt.txt</a>. <a href="https://github.com/prakar/metaphysics-reader" target="_blank" rel="noopener">Source and history</a>.</p></details></footer>
 <script>
 const NAMES={essence_form:"Essence / form",substance_accident:"Substance & accident",act_potency:"Act & potency",final_cause:"Final cause",formal_cause:"Formal cause",soul_form_of_body:"Soul & body",hierarchy_of_being:"Hierarchy of being",first_cause:"First cause"};
 const SYM={affirms:"\u2713",implicit:"~",reduces:"\u2717",silent:"\u2013"};
@@ -81,7 +105,9 @@ function guessOn(){return $("guessmode").checked}
 function revealed(p,k){return !guessOn()||(guesses[p.id]&&guesses[p.id][k]!==undefined)}
 function pickOf(id,kind){return CUR.picks.filter(x=>x.id==id&&(!kind||x.kind==kind))}
 function init(){P=D.passages;
- $("legend").innerHTML='<b>Legend</b> '+VERD.map(v=>`<span class="lg">${vchip(v)}${esc(CUR.verdict_gloss[v]||"")}</span>`).join("")+'<span class="note">(meanings written by hand)</span>';
+ $("legend").innerHTML='<b>Verdicts:</b> '+VERD.map(v=>`<span class="lg">${vchip(v)}</span>`).join("")+' <button class="lk" id="legtog">What do these mean?</button>';
+ $("legdef").innerHTML=VERD.map(v=>`<div>${vchip(v)} ${esc(CUR.verdict_gloss[v]||"")}</div>`).join("")+'<div class="note">(meanings written by hand)</div>';
+ $("legtog").onclick=()=>{$("legdef").hidden=!$("legdef").hidden};
  $("fdim").innerHTML='<option value="">(all concepts)</option>'+D.dims.map(k=>`<option value="${k}">${NAMES[k]}</option>`).join("");
  const srcs=[...new Set(P.map(p=>p.source))].sort();
  $("fsrc").innerHTML='<option value="">all</option>'+srcs.map(s=>`<option value="${s}">${esc((META.works[s]||{}).author||"?")}: ${esc(P.find(p=>p.source==s).title)}</option>`).join("");
@@ -97,7 +123,8 @@ function init(){P=D.passages;
  buildIntro();if(!lsget("seenIntro",false)){$("intro").hidden=false;lsset("seenIntro",true)}
  setMode();render();welcome()}
 function setMode(){$("tRead").className=mode=="read"?"on":"";$("tCmp").className=mode=="cmp"?"on":"";if(mode=="read"){if(sel)show();else welcome()}else cmp()}
-function welcome(){$("view").innerHTML='<h2 style="margin-top:0">Where to begin</h2><p>Press <b>Start here</b> for ten passages picked to teach the eight concepts, or <b>Argue with the model</b> for four readings you may well dispute. With "Guess first" on, you choose a verdict before the model\'s appears.</p><p class="note">Press "How to read this" at the top for a worked example.</p>'}
+function welcome(){$("view").innerHTML='<div class="welcome"><h2>Where to begin</h2><p>A language model gave each passage a verdict on eight Aristotelian concepts. Your job is to read, decide, and argue with it.</p><div class="wcards"><div class="wc"><b>Start here</b>Ten passages picked to teach the eight concepts.<br><button id="wStart">Open the ten</button></div><div class="wc"><b>Argue with the model</b>Four readings you may well dispute.<br><button id="wArgue">Open the four</button></div><div class="wc"><b>Worked example</b>See how one verdict is read and challenged.<br><button id="wHelp">How to read this</button></div></div><p class="note">With "Guess first" on, you choose a verdict before the model\'s appears.</p></div>';
+ $("wStart").onclick=()=>$("bStart").click();$("wArgue").onclick=()=>$("bArgue").click();$("wHelp").onclick=()=>$("tHelp").click()}
 function buildIntro(){const ex=P&&P.find(p=>p.id=="epictetus_discourses-d23a3fca");if(!ex)return;const v=ex.verdicts.final_cause;
  $("intro").innerHTML=`<b>How to read this.</b> A language model read each passage and gave it a verdict on eight concepts from Aristotle-style metaphysics (each concept has a one-line gloss under its name). Your job is to read the passage, decide what you think, and argue with the model.
  <div class="ex"><b>Worked example.</b> Passage: Epictetus on Achilles. Concept: <b>Final cause</b> (${esc((CUR.concept_gloss.final_cause||"").replace(/\.$/,""))}).
@@ -115,7 +142,7 @@ function filtered(){const per=$("fper").value,dm=$("fdim").value,vr=$("fver").va
   else if(vr&&!Object.values(p.verdicts).some(x=>x.v==vr))return false;return true})}
 function render(){const res=filtered();$("count").textContent=res.length+" of "+P.length+" passages"+(set?" (set: "+(set=="start"?"start here":"argue with the model")+")":"");
  $("list").innerHTML=res.map(p=>{const g=guessOn();const ch=g?`<small>${Object.keys(guesses[p.id]||{}).length} of 8 concepts guessed</small>`:Object.entries(p.verdicts).filter(e=>e[1].v!="silent").map(e=>chip(e[0],e[1].v)).join("");
-  return `<div class="it ${p.id==sel?"sel":""}" data-id="${p.id}"><b>${esc(W(p).author||p.title)}</b>, ${esc(p.title)} <small>${esc(W(p).year_text||"")}${marks[p.id]?" \u00b7 \u2691":""}${isUnt(p)?" \u00b7 untranslated":""}</small><br>${ch}<br><small>${esc(p.text.slice(0,90))}\u2026</small></div>`}).join("");
+  return `<div class="it ${p.id==sel?"sel":""}" data-id="${p.id}"><div class="t"><b>${esc(W(p).author||p.title)}</b></div><span class="m">${esc(p.title)} \u00b7 ${esc(W(p).year_text||"")}${marks[p.id]?" \u00b7 \u2691 marked":""}${isUnt(p)?" \u00b7 untranslated":""}</span><div>${ch}</div><div class="x">${esc(p.text.slice(0,220))}</div></div>`}).join("");
  document.querySelectorAll(".it").forEach(e=>e.onclick=()=>{sel=e.dataset.id;mode="read";setMode();render()})}
 function show(){const p=P.find(x=>x.id==sel);if(!p)return;const m=marks[p.id]||{},gs=guesses[p.id]||{};
  let t=esc(p.text);for(const k of D.dims){const v=p.verdicts[k];if(v.q&&revealed(p,k)){const e=esc(v.q);if(t.includes(e))t=t.replace(e,"<mark>"+e+"</mark>")}}
