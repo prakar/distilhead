@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Metaphysics Reader: argue with the model</title>
-<meta name="claude:search" content="Interactive reader for learning Aristotelian metaphysics from 611 public-domain passages. A language model rated each passage on eight concepts such as final cause and essence; you guess first, then compare, compare concepts across authors, and mark where you disagree. Looks like a two-pane reader with a filter sidebar, a legend and a guided start set.">
+<meta name="claude:search" content="Interactive reader for learning Aristotelian metaphysics from 606 public-domain passages. A language model rated each passage on eight concepts such as final cause and essence; you guess first, then compare, compare concepts across authors, and mark where you disagree. Looks like a two-pane reader with a filter sidebar, a legend and a guided start set.">
 <style>
 :root{--bg:#faf8f4;--fg:#222;--mut:#5c5c5c;--bd:#ddd6c8;--aff:#2e7d4f;--imp:#9a6b00;--red:#b23a3a;--sil:#777;--card:#fff}
 *{box-sizing:border-box}body{margin:0;font:15px/1.5 Georgia,serif;background:var(--bg);color:var(--fg)}
@@ -39,9 +39,9 @@ mark{background:#ffe9a8}
 .cmp summary{cursor:pointer}.cmp q{display:block;font:italic 14px Georgia,serif;margin:6px 0 2px}
 button{cursor:pointer}
 footer{font:12px system-ui,sans-serif;color:var(--mut);padding:6px 18px;border-top:1px solid var(--bd)}
-@media(max-width:800px){main{display:block;height:auto}#side{border-right:0;border-bottom:1px solid var(--bd);max-height:50vh}}
+@media(max-width:800px){.legend{font-size:11px}main{display:block;height:auto}#side{border-right:0;border-bottom:1px solid var(--bd);max-height:50vh}}
 </style></head><body>
-<header><div><h1>Metaphysics Reader</h1><div class="sub">611 public-domain passages, eight Aristotelian concepts, one model's reading to argue with</div></div>
+<header><div><h1>Metaphysics Reader</h1><div class="sub">606 public-domain passages, eight Aristotelian concepts, one model's reading to argue with</div></div>
 <div class="tabs"><button id="tRead" class="on">Reader</button> <button id="tCmp">Compare a concept</button> <button id="tHelp">How to read this</button></div>
 <div class="row ui"><input type="checkbox" id="guessmode" checked><label for="guessmode" style="color:inherit">Guess first (hide the model's verdict until you choose)</label></div></header>
 <div class="legend" id="legend"></div>
@@ -99,7 +99,7 @@ function init(){P=D.passages;
 function setMode(){$("tRead").className=mode=="read"?"on":"";$("tCmp").className=mode=="cmp"?"on":"";if(mode=="read"){if(sel)show();else welcome()}else cmp()}
 function welcome(){$("view").innerHTML='<h2 style="margin-top:0">Where to begin</h2><p>Press <b>Start here</b> for ten passages picked to teach the eight concepts, or <b>Argue with the model</b> for four readings you may well dispute. With "Guess first" on, you choose a verdict before the model\'s appears.</p><p class="note">Press "How to read this" at the top for a worked example.</p>'}
 function buildIntro(){const ex=P&&P.find(p=>p.id=="epictetus_discourses-d23a3fca");if(!ex)return;const v=ex.verdicts.final_cause;
- $("intro").innerHTML=`<b>How to read this.</b> A language model read each passage and gave it a verdict on eight concepts from Aristotle-style metaphysics (hover a concept for a one-line gloss). Your job is to read the passage, decide what you think, and argue with the model.
+ $("intro").innerHTML=`<b>How to read this.</b> A language model read each passage and gave it a verdict on eight concepts from Aristotle-style metaphysics (each concept has a one-line gloss under its name). Your job is to read the passage, decide what you think, and argue with the model.
  <div class="ex"><b>Worked example.</b> Passage: Epictetus on Achilles. Concept: <b>Final cause</b> (${esc((CUR.concept_gloss.final_cause||"").replace(/\.$/,""))}).
  <br><i>Quote:</i> \u201c${esc(v.q)}\u201d <br>Model's verdict: ${vchip(v.v)} ${esc(v.r)}
  <br>Why \u201cimplicit\u201d? Epictetus never says \u201cthings have purposes\u201d; he just assumes a role carries an end and that Achilles failed it. Had he stated the doctrine, it would be \u201caffirms\u201d.</div>
@@ -134,7 +134,7 @@ function show(){const p=P.find(x=>x.id==sel);if(!p)return;const m=marks[p.id]||{
  document.querySelectorAll("#view button[data-g]").forEach(b=>b.onclick=()=>{guesses[p.id]=guesses[p.id]||{};guesses[p.id][b.dataset.g]=b.dataset.v;lsset("guesses",guesses);show();render()});
  const ra=$("revall");if(ra&&guessOn())ra.onclick=()=>{guesses[p.id]=guesses[p.id]||{};for(const k of D.dims)if(guesses[p.id][k]===undefined)guesses[p.id][k]="-";lsset("guesses",guesses);show();render()};
  $("view").querySelectorAll("input[data-k]").forEach(c=>c.onchange=()=>upd(p.id,c.dataset.k));
- $("view").querySelectorAll("input[data-n]").forEach(c=>c.oninput=()=>upd(p.id,c.dataset.n,true))}
+ $("view").querySelectorAll("input[data-n]").forEach(c=>c.oninput=()=>upd(p.id,c.dataset.n,true));if(window.innerWidth<=800&&!window.__noScroll){$("view").scrollIntoView()}}
 function upd(id,k,noteOnly){const cb=document.querySelector(`input[data-k="${k}"]`),nt=document.querySelector(`input[data-n="${k}"]`).value;
  marks[id]=marks[id]||{};if(cb.checked||noteOnly&&nt){marks[id][k]={note:nt};if(noteOnly)cb.checked=true}else delete marks[id][k];
  if(!Object.keys(marks[id]).length)delete marks[id];lsset("marks",marks);if(!noteOnly)render()}
