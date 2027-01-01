@@ -9,7 +9,7 @@ body{margin:0;font:17px/1.6 Georgia,serif;background:var(--bg);color:var(--fg);d
 button,select,input,label,small,.ui{font-family:system-ui,sans-serif}
 header{padding:8px 20px;border-bottom:1px solid var(--bd);display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;background:#fff}
 h1{font-size:22px;margin:0;line-height:1.2}.sub{font:14px system-ui,sans-serif;color:var(--mut)}
-.tabs{display:flex;gap:6px;margin-left:auto}
+.tabs{display:flex;gap:6px}.seg{margin-left:auto}
 .tabs button{border:1px solid var(--bd);background:#fff;padding:6px 14px;font-size:15px;border-radius:4px}.tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:6px 20px;border-bottom:1px solid var(--bd);background:#f3efe6;font:14px system-ui,sans-serif}
 .bar .lg{display:inline-flex;align-items:center;gap:4px}
@@ -63,12 +63,27 @@ mark{background:#ffe08a}
 footer{font:13.5px/1.5 system-ui,sans-serif;color:var(--mut);padding:5px 20px;border-top:1px solid var(--bd);background:#f3efe6}
 footer summary{cursor:pointer}footer p{margin:6px 0 4px;max-width:900px}
 a{color:#1d4f91}
-@media(max-width:800px){body{display:block;height:auto;font-size:17px}.tabs{margin-left:0}main{display:block}#side{border-right:0;border-bottom:1px solid var(--bd)}#ctl{max-height:none}#listwrap{max-height:55vh}#view{padding:16px 14px 30px}.text{font-size:17px;max-height:50vh}.dim{padding:10px 12px}}
+.seg{display:flex}.seg button{border:1px solid var(--acc);background:#fff;color:var(--acc);padding:6px 16px;font-size:15px;font-weight:600}.seg button:first-child{border-radius:4px 0 0 4px}.seg button:last-child{border-radius:0 4px 4px 0;border-left:0}.seg button.on{background:var(--acc);color:#fff}
+#rd{flex:1;min-height:0;overflow:auto;background:var(--bg)}#rd[hidden]{display:none}
+#rdctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:10px 16px;font:14px system-ui,sans-serif;color:var(--mut)}
+#rdctl select{width:auto;max-width:min(260px,44vw)}#rdctl label{display:inline-flex;align-items:center;gap:6px;margin:0}
+#rdpage{max-width:calc(68ch + 40px);margin:0 auto;padding:18px 20px 28px}
+#rdtext{font:22px/1.8 Georgia,serif;color:#1a1a1a;hyphens:auto;overflow-wrap:break-word}#rdtext em{font-style:italic}
+#rdsrc{margin-top:22px;padding-top:10px;border-top:1px solid var(--bd);font:14px/1.5 system-ui,sans-serif;color:var(--mut)}
+#rdnav{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:22px;font:14px system-ui,sans-serif;color:var(--mut)}
+#rdnav button{padding:10px 20px;font-size:16px;border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:4px;min-width:84px}#rdnav button.sec{background:#fff;color:var(--acc)}#rdnav button:disabled{opacity:.35;cursor:default}
+#rdfoot{max-width:calc(68ch + 40px);margin:0 auto;padding:0 20px 24px;font:13px/1.5 system-ui,sans-serif;color:var(--mut)}
+body.rdm .tabs,body.rdm .bar,body.rdm #legdef,body.rdm #intro,body.rdm main,body.rdm footer{display:none}
+@media(max-width:800px){#rdtext{font-size:20px;line-height:1.75}#rdpage{padding:14px 16px 24px}#rd{overflow:visible}body.rdm{min-height:100vh}.seg{margin-left:auto}#rdnav button{padding:12px 18px}}
+@media(max-width:800px){body{display:block;height:auto;font-size:17px}main{display:block}#side{border-right:0;border-bottom:1px solid var(--bd)}#ctl{max-height:none}#listwrap{max-height:55vh}#view{padding:16px 14px 30px}.text{font-size:17px;max-height:50vh}.dim{padding:10px 12px}}
 </style></head><body>
-<header><div><h1>Metaphysics Reader</h1><div class="sub">606 public-domain passages, eight Aristotelian concepts, one model's reading to argue with</div></div>
-<div class="tabs"><button id="tRead" class="on">Reader</button> <button id="tCmp">Compare a concept</button> <button id="tHelp">How to read this</button></div></header>
+<header><div><h1>Metaphysics Reader</h1><div class="sub" id="sub"></div></div>
+<div class="seg"><button id="mRead" class="on">Read</button><button id="mAn">Analyse</button></div><div class="tabs"><button id="tRead" class="on">Passages</button> <button id="tCmp">Compare a concept</button> <button id="tHelp">How to read this</button></div></header>
 <div class="bar"><div class="row ui" style="align-items:center"><input type="checkbox" id="guessmode" checked style="margin:0"><label for="guessmode" style="margin:0"><b>Guess first</b> (hide the model's verdict until you choose)</label></div><div id="legend"></div></div><div id="legdef" hidden></div>
 <div id="intro" hidden></div>
+<div id="rd" hidden><div id="rdctl"><label>Author <select id="rAu"></select></label><label>Work <select id="rWk"></select></label><label>Period <select id="rPe"><option value="">all</option><option value="a">before 500 CE</option><option value="b">500 to 1750</option><option value="c">1750 to 1900</option><option value="d">after 1900</option></select></label><label><input type="checkbox" id="rUn"> include <span id="rUnN"></span> untranslated</label></div>
+<div id="rdpage"><div id="rdtext" lang="en"></div><div id="rdsrc"></div><div id="rdnav"><button id="rBack" class="sec">&larr; Back</button><span id="rCount"></span><button id="rRand" class="sec">Random</button><button id="rNext">Next &rarr;</button></div></div>
+<div id="rdfoot">Author and year were added by hand (by an AI assistant) and may be wrong. <a href="https://github.com/prakar/metaphysics-reader" target="_blank" rel="noopener">Source and history</a>. Keys: left and right arrows.</div></div>
 <main><div id="side"><div id="ctl">
 <div class="sets"><button id="bStart" class="pri">Start here (10)</button><button id="bArgue">Argue with the model (4)</button><button id="bAll">All</button></div>
 <label>Concept</label><select id="fdim"></select>
@@ -89,7 +104,7 @@ a{color:#1d4f91}
 const NAMES={essence_form:"Essence / form",substance_accident:"Substance & accident",act_potency:"Act & potency",final_cause:"Final cause",formal_cause:"Formal cause",soul_form_of_body:"Soul & body",hierarchy_of_being:"Hierarchy of being",first_cause:"First cause"};
 const SYM={affirms:"\u2713",implicit:"~",reduces:"\u2717",silent:"\u2013"};
 const VERD=["affirms","implicit","reduces","silent"];
-let D,P,META={works:{}},CUR={concept_gloss:{},verdict_gloss:{},picks:[],untranslated:[]},sel=null,mode="read",set="";
+let D,P,META={works:{}},CUR={concept_gloss:{},verdict_gloss:{},picks:[],untranslated:[]},sel=null,mode="read",set="",tm="read",ORD=[];
 const $=i=>document.getElementById(i);
 function lsget(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
 function lsset(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -121,7 +136,36 @@ function init(){P=D.passages;
  $("tRead").onclick=()=>{mode="read";setMode()};$("tCmp").onclick=()=>{mode="cmp";setMode();cmp()};
  $("tHelp").onclick=()=>{$("intro").hidden=!$("intro").hidden;buildIntro()};
  buildIntro();if(!lsget("seenIntro",false)){$("intro").hidden=false;lsset("seenIntro",true)}
- setMode();render();welcome()}
+ $("mRead").onclick=()=>setTop("read");window.addEventListener("hashchange",()=>{const h=location.hash.match(/^#(read|analyse)\/(.+)$/);if(!h)return;const id=decodeURIComponent(h[2]);if(P.some(p=>p.id==id)&&(id!=sel||h[1]!=tm)){sel=id;setTop(h[1])}});$("mAn").onclick=()=>setTop("analyse");rdInit();
+ const h=location.hash.match(/^#(read|analyse)(?:\/(.+))?$/);if(h&&h[2]&&P.some(p=>p.id==decodeURIComponent(h[2])))sel=decodeURIComponent(h[2]);
+ setMode();render();if(h&&h[2]&&sel&&h[1]=="analyse")show();welcome();setTop(h?h[1]:"read")}
+function setTop(t){tm=t;document.body.classList.toggle("rdm",t=="read");$("rd").hidden=t!="read";$("mRead").className=t=="read"?"on":"";$("mAn").className=t=="analyse"?"on":"";
+ $("sub").textContent=t=="read"?P.length+" public-domain passages, a curated reading list":"606 public-domain passages, eight Aristotelian concepts, one model's reading to argue with";
+ if(t=="read")rdShow();else{setMode();render();if(sel&&mode=="read")show();hash()}}
+function hash(){try{history.replaceState(null,"","#"+tm+(sel?"/"+encodeURIComponent(sel):""))}catch(e){}}
+function rdInit(){const key=p=>[W(p).year_sort==null?9999:W(p).year_sort,W(p).author||"",p.source];
+ ORD=P.map((p,i)=>[p,i]).sort((a,b)=>{const x=key(a[0]),y=key(b[0]);return x[0]-y[0]||x[1].localeCompare(y[1])||x[2].localeCompare(y[2])||a[1]-b[1]}).map(e=>e[0]);
+ const au=[...new Set(P.map(p=>W(p).author||"?"))].sort((a,b)=>a.localeCompare(b));
+ $("rAu").innerHTML='<option value="">all</option>'+au.map(a=>`<option>${esc(a)}</option>`).join("");
+ $("rUnN").textContent=CUR.untranslated.length;rdWorks();
+ $("rAu").onchange=()=>{rdWorks();rdShow(true)};for(const i of["rWk","rPe","rUn"])$(i).onchange=()=>rdShow(true);
+ $("rBack").onclick=()=>rdStep(-1);$("rNext").onclick=()=>rdStep(1);
+ $("rRand").onclick=()=>{const s=rdSeq();if(s.length){sel=s[Math.floor(Math.random()*s.length)].id;rdShow()}};
+ document.addEventListener("keydown",e=>{if(tm!="read"||e.altKey||e.ctrlKey||e.metaKey)return;const t=(e.target.tagName||"").toLowerCase();if(t=="input"||t=="textarea"||t=="select")return;
+  if(e.key=="ArrowRight"){e.preventDefault();rdStep(1)}else if(e.key=="ArrowLeft"){e.preventDefault();rdStep(-1)}})}
+function rdWorks(){const a=$("rAu").value,ws=[...new Set(P.filter(p=>!a||(W(p).author||"?")==a).map(p=>p.source))];
+ $("rWk").innerHTML='<option value="">all</option>'+ws.map(s=>`<option value="${s}">${esc(P.find(p=>p.source==s).title)}</option>`).join("")}
+function rdSeq(){const a=$("rAu").value,w=$("rWk").value,pe=$("rPe").value,u=$("rUn").checked;
+ return ORD.filter(p=>(!a||(W(p).author||"?")==a)&&(!w||p.source==w)&&(!pe||perOf(p)==pe)&&(u||!isUnt(p)))}
+function rdStep(d){const s=rdSeq(),i=s.findIndex(p=>p.id==sel),j=i+d;if(j>=0&&j<s.length){sel=s[j].id;rdShow()}}
+function rdItal(t){return esc(t).replace(/(^|[^\w])_([^_\n]+?)_(?![\w])/g,"$1<em>$2</em>")}
+function rdShow(fresh){let s=rdSeq(),i=s.findIndex(p=>p.id==sel);
+ if(sel&&i<0&&!fresh){const p=P.find(x=>x.id==sel);if(p){$("rAu").value="";rdWorks();$("rWk").value="";$("rPe").value="";if(isUnt(p))$("rUn").checked=true;s=rdSeq();i=s.findIndex(x=>x.id==sel)}}
+ if(i<0){if(!s.length){$("rdtext").textContent="No passages match these filters.";$("rdsrc").textContent="";$("rCount").textContent="0 of "+P.length;$("rBack").disabled=$("rNext").disabled=true;return}
+  i=0;sel=s[0].id}
+ const p=s[i],w=W(p);$("rdtext").innerHTML=rdItal(p.text);
+ $("rdsrc").innerHTML=`<b>${esc(w.author||"?")}</b>${p.title&&p.title!=w.author?", <i>"+esc(p.title)+"</i>":""}${w.year_text?" ("+esc(w.year_text)+(w.approx?", approx.":"")+")":""} &middot; ${esc(p.licence||"licence not recorded")} &middot; <a href="${esc(p.url)}" target="_blank" rel="noopener">source file</a>${isUnt(p)?" &middot; untranslated (French or Greek)":""}`;
+ $("rCount").textContent=(i+1)+" of "+s.length;$("rBack").disabled=i==0;$("rNext").disabled=i==s.length-1;$("rd").scrollTop=0;if(window.innerWidth<=800)window.scrollTo(0,0);hash()}
 function setMode(){$("tRead").className=mode=="read"?"on":"";$("tCmp").className=mode=="cmp"?"on":"";if(mode=="read"){if(sel)show();else welcome()}else cmp()}
 function welcome(){$("view").innerHTML='<div class="welcome"><h2>Where to begin</h2><p>A language model gave each passage a verdict on eight Aristotelian concepts. Your job is to read, decide, and argue with it.</p><div class="wcards"><div class="wc"><b>Start here</b>Ten passages picked to teach the eight concepts.<br><button id="wStart">Open the ten</button></div><div class="wc"><b>Argue with the model</b>Four readings you may well dispute.<br><button id="wArgue">Open the four</button></div><div class="wc"><b>Worked example</b>See how one verdict is read and challenged.<br><button id="wHelp">How to read this</button></div></div><p class="note">With "Guess first" on, you choose a verdict before the model\'s appears.</p></div>';
  $("wStart").onclick=()=>$("bStart").click();$("wArgue").onclick=()=>$("bArgue").click();$("wHelp").onclick=()=>$("tHelp").click()}
@@ -144,7 +188,7 @@ function render(){const res=filtered();$("count").textContent=res.length+" of "+
  $("list").innerHTML=res.map(p=>{const g=guessOn();const ch=g?`<small>${Object.keys(guesses[p.id]||{}).length} of 8 concepts guessed</small>`:Object.entries(p.verdicts).filter(e=>e[1].v!="silent").map(e=>chip(e[0],e[1].v)).join("");
   return `<div class="it ${p.id==sel?"sel":""}" data-id="${p.id}"><div class="t"><b>${esc(W(p).author||p.title)}</b></div><span class="m">${esc(p.title)} \u00b7 ${esc(W(p).year_text||"")}${marks[p.id]?" \u00b7 \u2691 marked":""}${isUnt(p)?" \u00b7 untranslated":""}</span><div>${ch}</div><div class="x">${esc(p.text.slice(0,220))}</div></div>`}).join("");
  document.querySelectorAll(".it").forEach(e=>e.onclick=()=>{sel=e.dataset.id;mode="read";setMode();render()})}
-function show(){const p=P.find(x=>x.id==sel);if(!p)return;const m=marks[p.id]||{},gs=guesses[p.id]||{};
+function show(){const p=P.find(x=>x.id==sel);if(!p)return;if(tm=='analyse')hash();const m=marks[p.id]||{},gs=guesses[p.id]||{};
  let t=esc(p.text);for(const k of D.dims){const v=p.verdicts[k];if(v.q&&revealed(p,k)){const e=esc(v.q);if(t.includes(e))t=t.replace(e,"<mark>"+e+"</mark>")}}
  let agree=0,tot=0;for(const k of D.dims){if(gs[k]&&gs[k]!="-"){tot++;if(gs[k]==p.verdicts[k].v)agree++}}
  $("view").innerHTML=`<h2 style="margin:0">${esc(p.title)}</h2><div class="note"><b>${esc(W(p).author||"?")}</b>, ${esc(W(p).year_text||"?")}${W(p).approx?" (approximate)":""}${W(p).note?" \u00b7 "+esc(W(p).note):""} <span class="warn">[author, year and note added by hand, not from the corpus; please spot-check]</span></div>
